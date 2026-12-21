@@ -71,7 +71,7 @@ nav a:hover{color:#fff}
 .scan{position:absolute;left:50%;top:50%;width:46.5%;height:46.5%;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;pointer-events:none}
 .scan::before{content:"";position:absolute;left:0;right:0;top:-30%;height:30%;background:linear-gradient(transparent,rgba(61,214,255,.45),transparent);animation:scan 3.8s linear infinite}
 @keyframes scan{to{top:100%}}
-.hudtag{position:absolute;font:500 .72rem/1.4 var(--mono);letter-spacing:.08em;color:#fff;background:rgba(4,10,30,.55);border:1px solid rgba(61,214,255,.6);padding:5px 9px;border-radius:4px;white-space:nowrap}
+.hudtag{position:absolute;z-index:3;font:500 .72rem/1.4 var(--mono);letter-spacing:.08em;color:#fff;background:rgba(4,10,30,.92);backdrop-filter:blur(6px);border:1px solid rgba(61,214,255,.75);box-shadow:0 0 16px rgba(61,214,255,.35),0 6px 18px rgba(4,10,30,.55);padding:5px 9px;border-radius:4px;white-space:nowrap}
 .hudtag i{font-style:normal;color:var(--cyan)}
 .hudtag.a{top:12%;left:-4%}
 .hudtag.b{bottom:12%;right:-2%}
