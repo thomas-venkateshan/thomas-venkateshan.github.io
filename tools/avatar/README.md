@@ -15,7 +15,10 @@ You need Blender 5 (for its Python and numpy), Node 22 and Microsoft Edge.
 | `face.py`, `head.py`, `shapes.py` | head shape and expressions |
 | `skin.py`, `fuzz.py`, `hair.py`, `eyes.py`, `ear.py`, `person.py` | skin, beard, hair, eyes, ears |
 | `form.py`, `hands.py` | skeleton, body, hands |
-| `cloth.py`, `outfits.py` | clothes |
+| `cloth.py`, `outfits.py` | clothes, hats, desk and laptop; `WEAR` says what is shown together |
+| `motion.py` | animations (`build.py -- WORK --motion` checks them) |
 | `glb.py`, `pack.mjs` | model file and compression |
+
+Clips in the model: `idle`, `blink`, `wave`, `talk`, `pointL`, `pointR`, `walk`, `type`, `celebrate`, `invite`. All but `blink` move only the body. The page moves the mouth with the shape keys.
 
 `pack.mjs` loads the meshoptimizer library from a CDN. The model stays on your computer.

@@ -118,7 +118,7 @@ class Model:
             m['alphaMode'] = 'BLEND'
         if double:
             m['doubleSided'] = True
-        if glow:
+        if glow is not None:
             m['emissiveFactor'] = [*map(float, glow)]
         self.j['materials'].append(m)
         self.mats[name] = len(self.j['materials']) - 1
@@ -242,6 +242,19 @@ class Model:
             node = self.j['nodes'][self.joints[k]]
             a['samplers'].append(dict(input=when(times), output=self.accessor(np.asarray(v, float) * CM + node['translation'], 'VEC3', FLOAT), interpolation='LINEAR'))
             a['channels'].append(dict(sampler=len(a['samplers']) - 1, target=dict(node=self.joints[k], path='translation')))
+        self.j.setdefault('animations', []).append(a)
+
+    def blink(self, times, amount):
+        """The blink is the one clip that moves the face; everything else about the face is up to the page."""
+        a = dict(name='blink', channels=[], samplers=[])
+        when = self.accessor(np.array(times, float), 'SCALAR', FLOAT, bounds=True)
+        for i, node in enumerate(self.j['nodes']):
+            mesh = self.j['meshes'][node['mesh']] if 'mesh' in node else {}
+            names = mesh.get('extras', {}).get('targetNames', [])
+            if 'blinkL' in names:
+                v = [[b if k.startswith('blink') else r for k, r in zip(names, mesh['weights'])] for b in amount]
+                a['samplers'].append(dict(input=when, output=self.accessor(np.ravel(v).astype(float), 'SCALAR', FLOAT), interpolation='LINEAR'))
+                a['channels'].append(dict(sampler=len(a['samplers']) - 1, target=dict(node=i, path='weights')))
         self.j.setdefault('animations', []).append(a)
 
     def save(self, path):

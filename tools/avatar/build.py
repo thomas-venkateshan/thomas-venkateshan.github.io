@@ -8,6 +8,7 @@ Finished steps are kept in WORK/cache and only repeated when something they depe
     --tone light|medium|deep    skin tone (the portrait is black and white, so this is a choice)
     --step head|body            only fill that part of the cache, so both can run at the same time
     --out FILE                  where to write the model (default WORK/avatar-TONE.glb)
+    --motion                    only check the animations
     --png                       lossless pictures instead of WebP
     --list                      print the size of every part
 
@@ -30,6 +31,7 @@ import glb
 import hair
 import hands
 import head
+import motion
 import outfits
 import person
 import shapes
@@ -103,7 +105,10 @@ def the_head(w, tone):
     return w.keep('head-' + tone, make, SURFACE, MEASURED + ('hair.npz', 'photo.png'), repr(look))
 
 
-def the_body(w, wear=('suit',)):
+GROUPS = ('basics', 'legs', 'suit', 'lab', 'site', 'hoodie', 'hike', 'grad', 'props')
+
+
+def the_body(w, wear=GROUPS):
     def make():
         J = form.skeleton(the_shape(w)[0]['eye'])
         wrist = np.array(J['handL'][1])
@@ -133,6 +138,21 @@ def materials(M, tex, tone):
     m('sole', c(16, 14, 14), .8)
     m('laces', c(18, 16, 16), .8)
     m('button', c(24, 22, 22), .4)
+    m('coat', c(214, 216, 218), .82, shine=.4, double=True)
+    m('work', c(58, 92, 140), .85, shine=.4, double=True)
+    m('hivis', c(240, 104, 20), .75, shine=.4, double=True)
+    m('reflect', c(212, 216, 205), .28, .35, double=True)
+    m('helmet', c(242, 178, 16), .32, double=True)
+    m('fleece', c(92, 74, 178), .95, shine=.25, double=True)
+    m('phones', c(24, 25, 30), .38)
+    m('accent', c(48, 176, 214), .5, double=True)
+    m('padded', c(196, 74, 36), .55, shine=.6, double=True)
+    m('pack', c(40, 74, 66), .8, shine=.4, double=True)
+    m('packtop', c(30, 54, 50), .8, shine=.4)
+    m('gown', c(40, 46, 92), .8, shine=.45, double=True)
+    m('wood', c(150, 106, 68), .55)
+    m('alu', c(168, 172, 180), .38, .7)
+    m('screen', c(20, 60, 90), .4, glow=c(70, 190, 235), double=True)
 
 
 def pictures(M, w, H, webp=True):
@@ -164,6 +184,8 @@ def assemble(w, tone, out, webp=True):
     M.rest = dict(smile=.35)
     for name, (parent, at) in form.skeleton(H['eye']).items():
         M.joint(name, parent, at)
+    M.joint('props', None, (0, 0, 0))
+    M.j['scenes'][0]['extras'] = dict(wear=outfits.WEAR)
     materials(M, pictures(M, w, H, webp), tone)
     for q in H['parts']:
         q = dict(q)
@@ -172,7 +194,10 @@ def assemble(w, tone, out, webp=True):
         M.add(weights=weights, **q)
     above = [(q['p'] + form.EYES, q['faces']) for q in H['parts'] if q['name'] in ('face', 'hairbase', 'earL', 'earR')]
     for group, parts in body.items():
-        solids = above + [(q['p'], q['faces']) for g in ('hands', group) for q in body[g] if not any(k in q['name'] for k in FLAT)] if group != 'hands' else above + [(q['p'], q['faces']) for q in body['suit'] if q['name'] in ('sleeve', 'cuff')]
+        near = {'hands': (), 'basics': ('basics', 'legs', 'suit'), 'suit': ('basics', 'legs', 'suit'), 'props': ('props',)}.get(group, ('legs', group) + (('basics',) if group in ('lab', 'grad') else ()))
+        solids = ([] if group == 'props' else above) + [(q['p'], q['faces']) for g in near for q in body[g] if not any(k in q['name'] for k in FLAT)]
+        if group == 'hands':
+            solids += [(q['p'], q['faces']) for g in ('suit', 'basics') for q in body[g] if q['name'] in ('sleeve', 'cuff')]
         for q in parts:
             q = {k: v for k, v in q.items() if k not in ('local', 'seam')}
             a = ao.bake(q['p'], normals(q['p'], q['faces']), solids, count=28, reach=12.)
@@ -183,6 +208,7 @@ def assemble(w, tone, out, webp=True):
             if group != 'hands':
                 q['name'] = group + '_' + q['name']           # the site shows one outfit at a time by this prefix
             M.add(**q)
+    motion.add(M, form.skeleton(H['eye']))
     size = M.save(out)
     w.say('%s: %.2f MB, %d triangles' % (os.path.basename(out), size / 1e6, sum(s[2] for s in M.stats)))
     return M
@@ -192,7 +218,9 @@ def main(args):
     folder = os.path.abspath(args[0])
     opt = lambda name, other=None: args[args.index(name) + 1] if name in args else other
     w, tone, step = Work(folder), opt('--tone', 'medium'), opt('--step')
-    if step == 'head':
+    if '--motion' in args:
+        motion.check(form.skeleton(the_shape(w)[0]['eye']))
+    elif step == 'head':
         the_head(w, tone)
     elif step == 'body':
         the_body(w)

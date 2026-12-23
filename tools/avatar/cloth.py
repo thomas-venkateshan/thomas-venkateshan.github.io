@@ -55,7 +55,8 @@ def shell(f, grow, neck, hem, rows=22, cols=48, edge=None, fold=1.6, turn=.45, b
     th = np.linspace(-math.pi, math.pi, A + 1)[:-1]
     o1 = np.array([0, 114., -1.4])
     fi = np.linspace(math.radians(84), 0, 56)
-    low = np.linspace(114, 60, 80)[1:]
+    end = min(60, min(float(hem(a)) for a in th) - 2)
+    low = np.linspace(114, end, 80)[1:]
     O = np.concatenate([np.tile(o1, (len(fi), 1)), np.c_[np.zeros(len(low)), low, np.full(len(low), -1.0)]])
     F = np.r_[fi, np.zeros(len(low))]
     D = np.stack([np.cos(F)[:, None] * np.sin(th), np.sin(F)[:, None] * np.ones(A), np.cos(F)[:, None] * np.cos(th)], -1)

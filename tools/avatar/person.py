@@ -289,13 +289,20 @@ def build(H, B, D, deltas, look, hairdata, light, seed=7, tris=1.):
         Sh.append(s)
         o += len(q)
     P = np.concatenate(P)
+
+    def flat(p):
+        """Under a hat the hair lies close to the head."""
+        d = unit(p - hair.HC)
+        r, out = hair.look(sh['r'], d), np.linalg.norm(p - hair.HC, axis=-1)
+        k = mix(.16, 1., smooth(5.2, 1.0, p[:, 1]))
+        return d * ((out - r) * (k - 1) * (out > r))[:, None]
     glow = hair.waves(sh, P, skin.blur(light, 2.2), hairdata['mask'])
     # normals lean towards the hair volume, so light flows over the whole shape instead of every strip
     n = normals(P, F)
     v = hair.shell_normal(sh, P)
     n = np.where((n * v).sum(1, keepdims=True) < 0, -n, n)
-    parts.append(dict(name='hair', mat='strands', p=P, faces=F, uv=np.concatenate(UV), color=np.clip(skin.linear(np.array(look['strands']) / 255.) * (np.concatenate(Sh) * glow ** 1.25)[:, None], 0, 1), normal=unit(n * .8 + v * .5), joint='head'))
-    parts.append(dict(name='hairbase', mat='hairbase', p=bp, faces=bf, joint='head'))
+    parts.append(dict(name='hair', mat='strands', p=P, faces=F, uv=np.concatenate(UV), color=np.clip(skin.linear(np.array(look['strands']) / 255.) * (np.concatenate(Sh) * glow ** 1.25)[:, None], 0, 1), normal=unit(n * .8 + v * .5), morphs=dict(hat=flat(P)), joint='head'))
+    parts.append(dict(name='hairbase', mat='hairbase', p=bp, faces=bf, morphs=dict(hat=flat(bp)), joint='head'))
     return parts, sh
 
 
