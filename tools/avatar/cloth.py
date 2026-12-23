@@ -49,7 +49,8 @@ def body_weights(p, legs=0.):
 
 def shell(f, grow, neck, hem, rows=22, cols=48, edge=None, fold=1.6, turn=.45, bend=None, dense=None, ring=lambda a: 7.):
     """A garment around the trunk. f: the body shape. grow(p): room in cm. neck, hem: height by angle (0 is the front).
-    edge(y): half width of the front opening, for garments that are open. ring: size of the neck hole at the sides and back, by angle.
+    edge(y): half width of the front opening, for garments that are open. ring: size of the neck hole at the sides and back, by angle;
+    all the way round when there is no neck.
     Returns points, faces and the grid size."""
     A = 192
     th = np.linspace(-math.pi, math.pi, A + 1)[:-1]
@@ -69,7 +70,7 @@ def shell(f, grow, neck, hem, rows=22, cols=48, edge=None, fold=1.6, turn=.45, b
     for j in range(A):
         l = P[:, j]
         y = l[:, 1]
-        a = float(neck(th[j]))
+        a = float(neck(th[j])) if neck else 0.
         b = float(hem(th[j]))
         i0 = np.argmax((y <= a) & (np.arange(len(y)) > np.argmax(y)))
         i1 = np.argmax((y <= b) & (np.arange(len(y)) > np.argmax(y)))
@@ -80,7 +81,7 @@ def shell(f, grow, neck, hem, rows=22, cols=48, edge=None, fold=1.6, turn=.45, b
             t = (y[i - 1] - v) / max(y[i - 1] - y[i], 1e-6)
             return s[i - 1] + np.clip(t, 0, 1) * (s[i] - s[i - 1])
         r = np.hypot(l[:, 0], l[:, 2] + 1.4)
-        k = float(smooth(.55, 1.25, abs(th[j])))                 # in front the height decides, at the sides the width
+        k = float(smooth(.55, 1.25, abs(th[j]))) if neck else 1. # in front the height decides, at the sides the width
         s0 = at(i0, a) * (1 - k) + float(np.interp(ring(abs(th[j])), r[:60], s[:60])) * k
         q = s0 + (at(i1, b) - s0) * share
         for k in range(3):

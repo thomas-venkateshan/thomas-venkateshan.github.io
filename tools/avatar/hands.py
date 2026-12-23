@@ -42,7 +42,7 @@ def finger(P, F, W, base, J, name, r, bones, names, squash=.92):
 def build(level=1):
     """Left hand in its own space. Returns points, faces, weights per joint, and the nails."""
     J = form.hand_joints()
-    names = ['hand'] + [f + str(i) for f in form.FINGERS for i in (1, 2, 3)]
+    names = ['hand'] + [f + str(i) for f in form.FINGERS for i in (1, 2, 3)] + ['fore']
     at = lambda f: [names.index(f + str(i)) for i in (1, 2, 3)]
     P, F, W = [], [], []
     z = np.array([-4.05, -2.02, 0, 2.02, 4.0])
@@ -50,14 +50,14 @@ def build(level=1):
     cuts = [(-3.2, .74, 1.95, -1.75), (-.6, .74, 1.90, -1.75), (1.6, .90, 1.75, -1.95), (4.4, 1.02, 1.55, -1.85), (6.9, 1.02, 1.40, -1.50)]
     grid = []
     for x, w, t, b in cuts:
-        row = []
+        row, stay = [], smooth(1.2, -2.6, x)                  # the wrist inside the cuff stays with the forearm when the hand bends
         for side, h in ((1, t), (-1, b)):
             for k in z:
                 y = h * (1 - .20 * (k / 4) ** 2) + (.0 if side > 0 else .12 * (k / 4) ** 2)
                 row.append(len(P))
                 P.append(np.array([x, y, k * w]))
                 a = np.zeros(len(names))
-                a[0] = 1
+                a[0], a[-1] = 1 - stay, stay
                 W.append(a)
         grid.append(row)
     # the knuckle line follows the fingers

@@ -62,7 +62,7 @@ def shirt(J, sleeves=False, open_=True, mat='shirt', under=None):
     w = [(a, v * (1 - k)) for a, v in w] + [('neck', k)]
     out.append(part('collar', mat, p, F, w, seam=True))
     if sleeves:
-        r = ([-2.5, 4, 10, 20, 27, 35, 44, 47.4], [4.6, 5.0, 5.1, 4.8, 4.6, 4.4, 3.9, 3.7])
+        r = ([-2.5, .5, 4, 10, 20, 27, 35, 44, 47.4], [3.85, 4.75, 5.0, 5.1, 4.8, 4.6, 4.4, 3.9, 3.7])   # starts just above the vest
         u = ([-2.5, 4, 10, 20, 27, 35, 44, 47.4], [7.4, 6.4, 5.5, 4.9, 4.6, 4.3, 3.9, 3.7])
         s = ([-2.5, 4, 10, 20, 27, 35, 44, 47.4], [5.8, 5.9, 5.5, 4.9, 4.7, 4.4, 4.0, 3.8])
         p, F, w = cloth.sleeve(J, r, u, s, 47.4, folds=.42, seed=8)
@@ -400,22 +400,26 @@ def hoodie(J):
 def hike(J):
     """A quilted jacket and a backpack."""
     f = cloth.skirt(shoulders, 86, .0)
-    room = lambda p: np.full(p.shape[:-1], 2.0)
-    neck = lambda a: mix(126.0, 130.4, smooth(.5, 2.0, abs(a)))
+    room = lambda p: 2.0 - .8 * smooth(10, 8, np.hypot(p[..., 0], p[..., 2] + 1.4)) * smooth(119, 123, p[..., 1])
 
     def quilt(P):
         a = .75 * np.abs(np.sin((P[..., 1] - 76) / 6.2 * math.pi)) ** .6 - .35
         return form.slope(P, f) * a[..., None]
-    p, F, _ = cloth.shell(f, room, neck, lambda a: 76., rows=49, cols=40, turn=.5, bend=quilt, ring=lambda a: 7.6)
+    p, F, _ = cloth.shell(f, room, None, lambda a: 76., rows=49, cols=40, turn=.5, bend=quilt, ring=lambda a: 1 / math.hypot(math.sin(a) / 7.1, math.cos(a) / 7.8))
+    rim = p[:40]
     out = [part('jacket', 'padded', p, F, cloth.body_weights(p, legs=.25)), arms(J, 'padded', .5, 49.4, last=4.3, folds=.5)]
     p, F = cloth.patch(f, [(.45, 126), (-.45, 126), (-.45, 77), (.45, 77)], 2.55, m=18, n=2, thick=.6)
     out.append(part('zip', 'accent', p, F, cloth.body_weights(p, legs=.25)))
+    # the edge of the jacket ends inside the standing collar, which starts just below it
     u = np.linspace(0, math.tau, 41)[:-1]
+    lift = 3.0 * smooth(.9, -.1, np.cos(u))
+    low = np.interp(u, np.arctan2(rim[:, 0], rim[:, 2] + 1.4), rim[:, 1], period=math.tau) - 1.2
     rows = []
-    for h, r in ((-1.4, 4.0), (0, 2.0), (2.2, 1.6), (4.3, 1.3), (4.5, .75), (2.0, .55)):
-        rows.append(np.c_[np.sin(u) * (5.9 + r), 126.6 + h + 2.6 * smooth(.9, -.6, np.cos(u)), -1.4 + np.cos(u) * (6.6 + r) - .3 * h * np.clip(-np.cos(u), 0, 1)])
+    for t, up, r in ((0, 0, 2.0), (.55, 0, 1.65), (1, 0, 1.3), (1, .2, .75), (1, -2.3, .55)):
+        y = mix(low, 130.9 + lift, t) + up
+        rows.append(np.c_[np.sin(u) * (5.9 + r), y, -1.4 + np.cos(u) * (6.6 + r) - .3 * (y - 126.6 - lift) * np.clip(-np.cos(u), 0, 1)])
     p = np.concatenate(rows)
-    out.append(part('collar', 'padded', p, cloth.outward(p[:80], cloth.grid(2, 40, True), np.array([0, 129., -1.4])) + cloth.grid(6, 40, True)[40:], cloth.body_weights(p)))
+    out.append(part('collar', 'padded', p, cloth.outward(p[:80], cloth.grid(2, 40, True), np.array([0, 129., -1.4])) + cloth.grid(5, 40, True)[40:], cloth.body_weights(p)))
     g = lambda p: f(p) - 2.3
     line = [(9.0, 126.0, -8.5), (9.4, 128.2, -3.0), (9.2, 126.6, 3.5), (9.6, 121.0, 8.5), (10.8, 113.0, 11.0), (13.0, 105.0, 9.5), (15.8, 99.0, 3.0), (14.5, 96.5, -6.0)]
     p, F = ribbon(cloth.curve(line, 30), f, 4.0, 2.75, .5)
@@ -450,7 +454,11 @@ def grad(J):
     p, F = cloth.merge([(a, A), (b @ R.T + top, B), cloth.button(top + [0, .4, 0], [0, 1, .001], r=.9, thick=.5, seg=12)])
     out.append(rigid('cap', 'gown', tip(p), F))
     line = cloth.curve(np.array([top + [0, .7, 0], top + [6, .65, 5], top + [11.8, .3, 8.2], top + [12.4, -4, 8.7], top + [12.4, -9, 8.7]]), 18)
-    p, F = cloth.merge([cloth.tube(line, .24, 6), cloth.tube(np.array([[12.4, -8.6, 8.7], [12.4, -9.6, 8.7], [12.4, -13.5, 8.7]]) + top, np.array([.35, .75, .95]), 10)])
+    side, rim = np.array([[-12.9, 0, 12.5], [12.9, 0, 12.5]]), []           # a light edge keeps the board visible on a dark page
+    for _ in range(4):
+        rim.append(cloth.tube(side @ R.T + top, .5, 6))
+        side = np.c_[side[:, 2], side[:, 1], -side[:, 0]]
+    p, F = cloth.merge([cloth.tube(line, .24, 6), cloth.tube(np.array([[12.4, -8.6, 8.7], [12.4, -9.6, 8.7], [12.4, -13.5, 8.7]]) + top, np.array([.35, .75, .95]), 10)] + rim)
     out.append(rigid('tassel', 'accent', tip(p), F))
     return out
 
