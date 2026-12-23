@@ -119,8 +119,7 @@ body::before{display:none}
 const get = u => { const x = new XMLHttpRequest(); x.open('GET', u, false); x.send(); return x.responseText; };
 const site = new DOMParser().parseFromString(get('../../index.html'), 'text/html'), $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 /* fonts, colours, library addresses and drawings of the site */
-for (const l of site.querySelectorAll('link[rel=stylesheet]')) document.head.append(l.cloneNode());
-document.head.insertBefore(Object.assign(document.createElement('style'), { textContent: site.querySelector('style').textContent }), document.head.firstChild);
+document.head.insertBefore(Object.assign(document.createElement('style'), { textContent: site.querySelector('style').textContent.replaceAll('url(assets/', 'url(../../assets/') }), document.head.firstChild);
 document.head.append(Object.assign(document.createElement('script'), { type: 'importmap', textContent: site.querySelector('script[type=importmap]').textContent }));
 document.body.prepend(document.importNode(site.querySelector('body>svg'), true));
 for (const c of $$('.card')) c.prepend(document.importNode([...site.querySelectorAll('.p')].find(p => p.querySelector('h3').textContent === c.dataset.art).querySelector('.art'), true));

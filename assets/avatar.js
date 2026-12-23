@@ -23,11 +23,26 @@ const MOUTHS = [{ open: .5 }, { wide: .55, open: .22 }, { round: .7, open: .2 },
 
 export async function load(canvas, { url = new URL('avatar.glb', import.meta.url).href, light = false, side = -1 } = {}) {
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: light ? 'default' : 'high-performance' });
-  renderer.toneMapping = T.NeutralToneMapping;
+  renderer.toneMapping = T.NeutralToneMapping; renderer.debug.checkShaderErrors = false;
   renderer.shadowMap.enabled = !light;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
+  /* Loading takes a while, so it works in small portions: `rest` lets the page react when it is time to, and `caught`
+     waits until the graphics card is done without holding the page up */
+  const gl = renderer.getContext(), breath = () => new Promise(done => setTimeout(done));
+  let since = performance.now(); const rest = async () => { if (performance.now() - since > 10) { await breath(); since = performance.now(); } };
+  const caught = () => new Promise(done => {
+    const mark = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();
+    (function ask() { if (gl.isContextLost() || !mark || gl.getSyncParameter(mark, gl.SYNC_STATUS) === gl.SIGNALED) { gl.deleteSync(mark); since = performance.now(); done(); } else setTimeout(ask, 5); })();
+  });
+  const helpers = n => { if (MeshoptDecoder.supported) MeshoptDecoder.useWorkers(n); }; helpers(2);
+  const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+  const file = loader.loadAsync(url); file.catch(() => {});       // on its way while the lights are set up
+
   const scene = new T.Scene(), room = new RoomEnvironment(), pm = new T.PMREMGenerator(renderer);
-  scene.environment = pm.fromScene(room, .04).texture; scene.environmentIntensity = .5; pm.dispose(); room.dispose();
+  { const look = renderer.toneMapping, spare = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType });       // its shaders, as pm will need them
+    renderer.toneMapping = T.NoToneMapping; renderer.setRenderTarget(spare); const ready = renderer.compileAsync(room, new T.PerspectiveCamera());
+    renderer.setRenderTarget(null); renderer.toneMapping = look; await ready; spare.dispose(); }
+  await breath(); scene.environment = pm.fromScene(room, .04).texture; scene.environmentIntensity = .5; pm.dispose(); room.dispose();
   const lamp = (colour, power, x, y, z) => { const l = new T.DirectionalLight(colour, power); l.position.set(x, y, z); scene.add(l); return l; };
   const key = lamp('#fff5ec', 2.15, -1.1, 3, 2.6);
   lamp('#cfe0ff', .8, 2.5, 1.6, 2.2); lamp('#7fdcff', 2.6, 1.8, 2.4, -2.4); lamp('#a58bff', 2.2, -2, 2.2, -2.2);
@@ -36,8 +51,9 @@ export async function load(canvas, { url = new URL('avatar.glb', import.meta.url
     Object.assign(key.shadow.camera, { left: -1, right: 1, top: 1.6, bottom: -1.6, near: .5, far: 7 }); key.target.position.set(0, .85, 0); scene.add(key.target);
   }
 
-  const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
-  const gltf = await loader.loadAsync(url), man = gltf.scene, extras = gltf.parser.json.scenes[0].extras, WEAR = extras.wear;
+  await caught();
+  const gltf = await file.finally(() => helpers(0)), man = gltf.scene, extras = gltf.parser.json.scenes[0].extras, WEAR = extras.wear;
+  await breath();
   const turner = new T.Group(); turner.add(man); scene.add(turner);
   const joint = {}, faces = {}, clothes = [], hats = [];
   man.traverse(n => {
@@ -168,9 +184,17 @@ export async function load(canvas, { url = new URL('avatar.glb', import.meta.url
   function play(yes) { running = yes; cancelAnimationFrame(raf); if (!yes) return; if (still) once(); else { last = performance.now(); raf = requestAnimationFrame(draw); } }
 
   dress('suit'); start('idle', true);
-  for (const q of clothes) q.n.visible = true;                // prepare every material now, so that nothing stutters later
-  await (renderer.compileAsync ? renderer.compileAsync(scene, camera) : renderer.compile(scene, camera));
-  renderer.setSize(8, 8, false); renderer.render(scene, camera);
+  /* Prepare every material and shape now, so that nothing stutters later */
+  const all = [], known = new Set(); man.traverse(n => { if (n.isMesh) { n.visible = true; all.push(n); } });
+  renderer.setSize(8, 8, false); await breath();
+  for (const n of all) { renderer.compile(n, camera, scene); await rest(); }
+  await renderer.compileAsync(scene, camera);
+  for (const n of all) n.visible = false;
+  for (const n of all) {
+    n.visible = true; renderer.render(scene, camera); n.visible = false;
+    const program = renderer.properties.get(n.material).currentProgram; await (known.has(program) ? rest() : caught()); known.add(program);
+  }
+  for (const n of all) n.visible = true;
   dress('suit'); turn = side * STAGE.idle.turn * Math.PI / 180;
 
   return {
