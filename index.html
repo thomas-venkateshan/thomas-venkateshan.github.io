@@ -3,6 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+/* Hold the hero back for its intro only when motion is welcome (see .pre in the styles) */
+document.documentElement.classList.add('js');
+if(matchMedia('(prefers-reduced-motion: no-preference)').matches)document.documentElement.classList.add('pre');
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh" crossorigin="anonymous"></script>
+<meta name="theme-color" content="#040A1E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231F5BFF'/%3E%3Cpath d='M8 9h16v4h-6v11h-4V13H8z' fill='%23fff'/%3E%3C/svg%3E">
 <title>Thomas Venkateshan | Software Engineer</title>
 <meta name="description" content="Thomas Venkateshan is a Software Engineer with 4 years of experience building scalable backends and production-ready Generative AI systems: RAG, agentic AI with LangGraph, LLM integration and cloud-native Python backends on AWS and Google Cloud.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,38 +25,53 @@
   --display:"Bricolage Grotesque","Segoe UI",Arial,sans-serif;
   --body:"Instrument Sans","Segoe UI",Arial,sans-serif;
   --mono:"JetBrains Mono",Consolas,monospace;
+  --lilac:#B9A2FF; --live:#3DFFB0;
+  --card:rgba(10,19,48,.7); --panel:rgba(4,10,30,.6);
+  --glow-soft:rgba(61,214,255,.16); --glow:rgba(61,214,255,.35); --glow-strong:rgba(61,214,255,.6);
+  --r-card:14px; --r-lg:18px; --r-pill:999px;
+  /* motion */
+  --ease:cubic-bezier(.2,.7,.2,1); --fast:.2s; --slow:.7s; --rise:28px; --lag:0%;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 body{background:var(--ink);color:var(--text);font:400 1.05rem/1.65 var(--body);-webkit-font-smoothing:antialiased}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--cyan);outline-offset:3px;border-radius:4px}
-.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
+
 /* Global digital layers: grid, cursor glow, scroll progress */
-body::before{content:"";position:fixed;inset:0;z-index:2;pointer-events:none;background-image:linear-gradient(rgba(61,214,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(61,214,255,.05) 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(ellipse at center,#000 30%,transparent 85%)}
-.glow{position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;pointer-events:none;z-index:3;background:radial-gradient(circle,rgba(61,214,255,.13),transparent 65%);mix-blend-mode:screen;opacity:0;transition:opacity .4s}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(61,214,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(61,214,255,.05) 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(ellipse at center,#000 30%,transparent 85%)}
+.glow{position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;pointer-events:none;z-index:3;background:radial-gradient(circle,rgba(61,214,255,.13),transparent 65%);opacity:0;transition:opacity .4s}
 .progress{position:absolute;left:0;bottom:-1px;height:2px;width:100%;background:linear-gradient(90deg,var(--cyan),var(--violet));transform-origin:0 50%;transform:scaleX(0);box-shadow:0 0 10px var(--cyan)}
 
 nav{position:sticky;top:0;z-index:10;background:rgba(4,10,30,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;justify-content:space-between;align-items:center;height:60px;gap:16px}
-nav b{font:500 .95rem var(--mono);white-space:nowrap}
-nav b i{font-style:normal;color:var(--cyan)}
-nav ul{display:flex;gap:22px;list-style:none;font-size:.95rem;overflow-x:auto;scrollbar-width:none}
+.brand{font:500 .95rem var(--mono);white-space:nowrap;color:#fff!important}
+.brand i{font-style:normal;color:var(--cyan)}
+nav ul{display:flex;gap:4px;list-style:none;font-size:.95rem}
 nav a{text-decoration:none;color:var(--muted);white-space:nowrap}
-nav a:hover{color:#fff}
+nav li a{position:relative;display:block;padding:7px 13px;border-radius:var(--r-pill)}
+nav li a::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--glow-soft);opacity:0;transition:opacity var(--fast)}
+nav li a:hover,nav li a[aria-current]{color:#fff}
+nav li a[aria-current]::before{opacity:1}
+#menu{display:none;width:44px;height:44px;margin-right:-10px;background:none;border:0;cursor:pointer}
+#menu i{display:block;width:22px;height:2px;margin:6px auto;background:#fff;transition:transform var(--fast)}
+#menu[aria-expanded=true] i:nth-of-type(1){transform:translateY(4px) rotate(45deg)}
+#menu[aria-expanded=true] i:nth-of-type(2){transform:translateY(-4px) rotate(-45deg)}
 
 /* Hero */
-.hero{position:relative;background:radial-gradient(900px 500px at 85% 10%,var(--violet) 0,transparent 60%),radial-gradient(900px 600px at 0% 100%,var(--cyan) 0,transparent 55%),linear-gradient(135deg,#0B2BD6,var(--blue) 55%,var(--blue-hot));padding:100px 0 110px;overflow:hidden}
-.hero .wrap{position:relative;z-index:1}
+.hero{position:relative;background:radial-gradient(900px 500px at 85% 10%,var(--violet) 0,transparent 60%),radial-gradient(900px 600px at 0% 100%,var(--cyan) 0,transparent 55%),linear-gradient(135deg,#0B2BD6,var(--blue) 55%,var(--blue-hot));padding:88px 0 100px;overflow:hidden}
+.hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:56px;align-items:center}
+.intro{grid-column:1;grid-row:1}
 .kicker{font:500 .85rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);margin-bottom:14px}
 .hero .kicker{color:#fff;opacity:.85}
-.hero h1{font:800 clamp(3.2rem,10vw,7.6rem)/.92 var(--display);letter-spacing:-.035em;color:#fff;animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
+.hero h1{font:800 clamp(3.1rem,8vw,7rem)/.92 var(--display);letter-spacing:-.035em;color:#fff}
 .hero h1 span{display:block}
 .hero .role{margin-top:28px;font:500 clamp(1.3rem,3vw,2rem)/1.2 var(--display);color:#fff}
 .hero .tag{margin-top:12px;max-width:40ch;font-size:1.15rem;color:#E3EBFF}
-.term{margin-top:26px;max-width:460px;background:rgba(4,10,30,.6);border:1px solid rgba(255,255,255,.25);border-radius:10px;backdrop-filter:blur(6px);font:400 .95rem var(--mono);overflow:hidden}
+.term{margin-top:26px;max-width:490px;background:rgba(4,10,30,.76);border:1px solid rgba(255,255,255,.25);border-radius:10px;font:400 .95rem var(--mono);overflow:hidden}
 .term .bar{display:flex;gap:6px;padding:9px 12px;border-bottom:1px solid rgba(255,255,255,.15)}
 .term .bar i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.3)}
 .term .bar i:first-child{background:var(--cyan)}
@@ -56,49 +80,51 @@ nav a:hover{color:#fff}
 .caret{display:inline-block;width:.55em;height:1.1em;margin-left:2px;vertical-align:-.15em;background:var(--cyan);animation:caret 1s steps(1) infinite}
 @keyframes caret{50%{opacity:0}}
 .btns{margin-top:30px;display:flex;flex-wrap:wrap;gap:14px}
-.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border-radius:999px;font-weight:600;text-decoration:none;border:2px solid #fff;transition:transform .15s,box-shadow .15s}
-.btn:hover{transform:translateY(-2px);box-shadow:0 0 24px rgba(61,214,255,.6)}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border-radius:var(--r-pill);font-weight:600;text-decoration:none;border:2px solid #fff;position:relative;transition:transform var(--fast)}
+.btn::after{content:"";position:absolute;inset:-2px;border-radius:inherit;box-shadow:0 0 24px var(--glow-strong);opacity:0;transition:opacity var(--fast);pointer-events:none}
+.btn:hover{transform:translateY(-2px)}
+.btn:hover::after{opacity:1}
 .btn.solid{background:#fff;color:#0B2BD6}
 .btn.ghost{color:#fff}
 .ico{width:20px;height:20px;fill:currentColor;flex:none}
-@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
 
 #net{position:absolute;inset:0;width:100%;height:100%}
-.orb{position:absolute;right:max(16px,5vw);top:50%;width:min(38vw,440px);transform:translateY(-50%);z-index:0}
-.orb svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 0 40px rgba(61,214,255,.55))}
-.orb img{position:absolute;left:50%;top:50%;width:50%;height:50%;transform:translate(-50%,-50%);object-fit:cover;clip-path:circle(46.5% at 50% 50%)}
-.orb::after{content:"";position:absolute;left:50%;top:50%;width:47%;height:47%;transform:translate(-50%,-50%);border-radius:50%;border:3px solid var(--cyan);box-shadow:0 0 30px rgba(61,214,255,.8),inset 0 0 20px rgba(61,214,255,.35);pointer-events:none}
-.scan{position:absolute;left:50%;top:50%;width:46.5%;height:46.5%;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;pointer-events:none}
+.orb{position:relative;grid-column:2;grid-row:1;width:100%;aspect-ratio:1}
+.orb::before{content:"";position:absolute;inset:4%;border-radius:50%;background:radial-gradient(circle,rgba(61,214,255,.45) 40%,transparent 70%)}
+.orb img{position:absolute;left:50%;top:50%;width:64%;height:64%;transform:translate(-50%,-50%);object-fit:cover;clip-path:circle(46.5% at 50% 50%)}
+.orb::after{content:"";position:absolute;left:50%;top:50%;width:60%;height:60%;transform:translate(-50%,-50%);border-radius:50%;border:3px solid var(--cyan);box-shadow:0 0 30px rgba(61,214,255,.8),inset 0 0 20px var(--glow);pointer-events:none}
+.scan{position:absolute;left:50%;top:50%;width:59.5%;height:59.5%;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;pointer-events:none;container-type:size}
 .scan::before{content:"";position:absolute;left:0;right:0;top:-30%;height:30%;background:linear-gradient(transparent,rgba(61,214,255,.45),transparent);animation:scan 3.8s linear infinite}
-@keyframes scan{to{top:100%}}
-.hudtag{position:absolute;z-index:3;font:500 .72rem/1.4 var(--mono);letter-spacing:.08em;color:#fff;background:rgba(4,10,30,.92);backdrop-filter:blur(6px);border:1px solid rgba(61,214,255,.75);box-shadow:0 0 16px rgba(61,214,255,.35),0 6px 18px rgba(4,10,30,.55);padding:5px 9px;border-radius:4px;white-space:nowrap}
+@keyframes scan{to{transform:translateY(130cqh)}}
+.hudtag{position:absolute;z-index:3;font:500 .72rem/1.4 var(--mono);letter-spacing:.08em;color:#fff;background:rgba(4,10,30,.92);border:1px solid rgba(61,214,255,.75);box-shadow:0 0 16px var(--glow),0 6px 18px rgba(4,10,30,.55);padding:5px 9px;border-radius:4px;white-space:nowrap}
 .hudtag i{font-style:normal;color:var(--cyan)}
-.hudtag.a{top:12%;left:-4%}
-.hudtag.b{bottom:12%;right:-2%}
-.hudtag.c{top:46%;right:-10%}
-.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#3DFFB0;box-shadow:0 0 8px #3DFFB0;margin-right:6px;animation:caret 1.6s steps(1) infinite}
-.ring{transform-box:view-box;transform-origin:50% 50%;animation:spin 26s linear infinite}
+.hudtag.a{top:20%;left:-5%}
+.hudtag.b{bottom:9%;right:4%}
+.hudtag.c{top:9%;right:-3%}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--live);box-shadow:0 0 8px var(--live);margin-right:6px;animation:caret 1.6s steps(1) infinite}
+.ring{position:absolute;inset:0;width:100%;height:100%;animation:spin 26s linear infinite}
 .r2{animation-duration:38s;animation-direction:reverse}
 .r3{animation-duration:54s}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* Sections */
-section{position:relative;padding:96px 0}
+section{position:relative;padding:104px 0}
 h2{font:800 clamp(2.2rem,6vw,4rem)/1 var(--display);letter-spacing:-.025em;margin-bottom:36px;background:linear-gradient(90deg,#fff,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
 .lede{max-width:62ch;color:var(--muted);margin:-14px 0 40px;font-size:1.1rem}
 .band{background:var(--ink-2);border-block:1px solid var(--line)}
 
 /* HUD corner brackets */
 .hud{position:relative}
-.hud::before,.hud::after{content:"";position:absolute;width:18px;height:18px;pointer-events:none;transition:width .25s,height .25s}
+.hud::before,.hud::after{content:"";position:absolute;width:18px;height:18px;pointer-events:none}
 .hud::before{top:-1px;left:-1px;border-top:2px solid var(--cyan);border-left:2px solid var(--cyan)}
 .hud::after{bottom:-1px;right:-1px;border-bottom:2px solid var(--cyan);border-right:2px solid var(--cyan)}
-.hud:hover::before,.hud:hover::after{width:34px;height:34px}
 
+.split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:56px;align-items:start}
 .about p{max-width:62ch;color:var(--muted);margin-bottom:18px}
+.about .kicker{color:var(--cyan);margin-bottom:14px}
 .about p.big{color:var(--text);font-size:1.3rem;line-height:1.5}
-.stats{margin-top:44px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
-.stat{padding:22px 22px 20px;background:rgba(10,19,48,.7);border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.stat{padding:22px 22px 20px;border-radius:var(--r-card);background:var(--card);border:1px solid var(--line)}
 .stat b{display:block;font:800 3rem/1 var(--display);background:linear-gradient(90deg,#fff,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
 .stat span{display:block;margin-top:8px;color:var(--muted);font-size:.95rem}
 .stat small{display:block;margin-top:10px;font:400 .75rem var(--mono);color:var(--cyan);letter-spacing:.06em}
@@ -113,94 +139,159 @@ h2{font:800 clamp(2.2rem,6vw,4rem)/1 var(--display);letter-spacing:-.025em;margi
 @media(max-width:840px){.swipe{display:block}.archscroll{padding-bottom:10px}}
 .arch{display:block;min-width:760px;width:100%;height:auto}
 .arch .edge{fill:none;stroke:rgba(61,214,255,.45);stroke-width:2}
-.arch .back{fill:none;stroke:rgba(123,77,255,.7);stroke-width:2;stroke-dasharray:6 6;animation:dash 1.2s linear infinite}
-@keyframes dash{to{stroke-dashoffset:-24}}
-.arch .cloud{fill:rgba(31,91,255,.05);stroke:rgba(61,214,255,.35);stroke-dasharray:4 6}
+.arch .back{fill:none;stroke:rgba(123,77,255,.7);stroke-width:2;stroke-dasharray:6 6}
+/* Dots travel by transform alone: each one gets its distance (--dx,--dy), time (--t) and offset (--d) */
+.flow{animation:flow var(--t,1.6s) var(--d,0s) linear infinite}
+@keyframes flow{0%{transform:translate(0,0);opacity:0}15%,85%{opacity:1}to{transform:translate(var(--dx,0px),var(--dy,0px));opacity:0}}
+.flow.ctx{animation-name:ctx}
+@keyframes ctx{0%{transform:translate(0,0)}20.7%{transform:translate(0,88px)}81.7%{transform:translate(-260px,88px)}to{transform:translate(-260px,166px)}}
+.flow.loop{animation-name:loop}
+@keyframes loop{0%{transform:translate(0,0)}12.5%{transform:translate(0,26px)}87.5%{transform:translate(-156px,26px)}to{transform:translate(-156px,0)}}
+.flow.reply{animation-name:reply}
+@keyframes reply{0%{transform:translate(0,0)}4.7%{transform:translate(0,38px)}95.3%{transform:translate(-740px,38px)}to{transform:translate(-740px,0)}}
+.arch .cloud{fill:rgba(31,91,255,.05);stroke:var(--glow);stroke-dasharray:4 6}
 .arch .node rect{fill:#0A1330;stroke:var(--cyan);stroke-width:1.5}
 .arch .node.core rect{fill:url(#nodeg);stroke:#fff}
 .arch .t{font:600 17px var(--body);fill:#fff}
 .arch .s{font:400 11.5px var(--mono);fill:var(--muted)}
 .arch .lab{font:500 12px var(--mono);fill:var(--cyan);letter-spacing:.08em}
-.arch .lab.v{fill:#B9A2FF}
+.arch .lab.v{fill:var(--lilac)}
 .arch .lgbox{fill:rgba(123,77,255,.07);stroke:rgba(185,162,255,.55);stroke-dasharray:4 5}
-.arch .mini rect{fill:#0A1330;stroke:#B9A2FF;stroke-width:1.2}
+.arch .mini rect{fill:#0A1330;stroke:var(--lilac);stroke-width:1.2}
 .arch .mini.end rect{stroke:var(--cyan)}
 .arch .mini text{font:500 11.5px var(--mono);fill:#fff;text-anchor:middle}
 .arch .link{fill:none;stroke:rgba(185,162,255,.7);stroke-width:1.5;stroke-dasharray:2 4}
-.arch .node{animation:nodepulse 4s ease-in-out infinite}
-@keyframes nodepulse{50%{filter:drop-shadow(0 0 10px rgba(61,214,255,.7))}}
-.principles{margin-top:30px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
-.principles div{padding:22px;background:rgba(10,19,48,.7);border:1px solid var(--line)}
+.principles{margin-top:30px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+@media(max-width:1000px){.principles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.principles div{padding:22px;border-radius:var(--r-card);background:var(--card);border:1px solid var(--line)}
 .principles small{font:500 .75rem var(--mono);color:var(--cyan);letter-spacing:.1em}
-.principles h3{font:800 1.25rem/1.2 var(--display);margin:6px 0 8px}
+.principles h3{font:800 1.25rem/1.2 var(--display);margin:0 0 8px}
 .principles p{color:var(--muted);font-size:.97rem}
 
 /* Skills */
-.skillgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px}
-.panel{padding:24px;background:rgba(4,10,30,.6);border:1px solid var(--line)}
-.panel h3{font:800 1.2rem var(--display);margin-bottom:4px}
-.panel small{display:block;font:400 .75rem var(--mono);color:var(--cyan);letter-spacing:.08em;margin-bottom:14px}
+.skillgrid{border-top:1px solid var(--line)}
+.panel{display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px;align-items:center;padding:26px 0;border-bottom:1px solid var(--line)}
+.panel h3{font:800 1.45rem/1.2 var(--display)}
+.panel .chips li{padding:8px 18px;font-size:1rem}
 .chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none}
-.chips li{padding:6px 14px;border-radius:999px;background:rgba(46,123,255,.16);border:1px solid rgba(61,214,255,.35);font-size:.92rem;transition:background .2s,box-shadow .2s}
-.chips li:hover{background:rgba(61,214,255,.28);box-shadow:0 0 12px rgba(61,214,255,.5)}
+.chips li{padding:6px 14px;border-radius:var(--r-pill);background:rgba(46,123,255,.16);border:1px solid var(--glow);font-size:.92rem}
 
 /* Projects */
-.p{position:relative;padding:40px 310px 40px 30px;margin-bottom:30px;background:linear-gradient(90deg,rgba(31,91,255,.14),rgba(4,10,30,.4) 70%);border:1px solid var(--line);transition:border-color .3s,box-shadow .3s}
-.p:hover{border-color:rgba(61,214,255,.6);box-shadow:0 0 40px rgba(31,91,255,.25)}
+.projects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.p{display:flex;flex-direction:column;padding:0 28px 28px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;position:relative}
+.p::after{content:"";position:absolute;inset:0;border-radius:inherit;border:1px solid var(--cyan);box-shadow:inset 0 0 60px var(--glow-soft);opacity:0;transition:opacity var(--fast);pointer-events:none}
+.p:hover::after{opacity:1}
 .p .idx{font:500 .8rem var(--mono);color:var(--cyan);letter-spacing:.12em;margin-bottom:10px}
 .p h3{font:800 clamp(2rem,5vw,3.2rem)/1 var(--display);letter-spacing:-.02em}
 .p .kind{margin:8px 0 14px;font:500 1.15rem var(--display);color:var(--cyan)}
 .p p{max-width:64ch;color:var(--muted)}
 .p .me{margin:14px 0 18px;color:var(--text)}
 .p .me b{font-weight:600}
-.p .chips{margin-top:18px}
-.art{position:absolute;right:28px;top:50%;transform:translateY(-50%);width:250px;height:auto;filter:drop-shadow(0 0 16px rgba(61,214,255,.4))}
+.p .chips{margin-top:auto;padding-top:20px}
+.p .chips li{padding:4px 12px;font-size:.86rem}
+.art{display:block;width:calc(100% + 56px);height:200px;margin:0 -28px 26px;padding:22px 0;background:linear-gradient(135deg,rgba(31,91,255,.42),rgba(123,77,255,.2));border-bottom:1px solid var(--line)}
 .art .ln{stroke:var(--cyan);stroke-width:2;fill:none;opacity:.6}
 .art .nd{fill:var(--ink-2);stroke:var(--cyan);stroke-width:2}
-.art .blink{fill:var(--ink-2);stroke:var(--cyan);stroke-width:2;animation:blink 2.4s ease-in-out infinite}
-@keyframes blink{50%{fill:#fff}}
+.art .lit{fill:#fff;opacity:0;animation:lit 2.4s var(--d,0s) ease-in-out infinite}
+@keyframes lit{50%{opacity:1}}
+.art .orbit{transform-origin:120px 80px;animation:spin 5s linear infinite}
 .art .bar{fill:var(--cyan);transform-box:fill-box;transform-origin:bottom;animation:grow 2.6s ease-in-out infinite alternate}
 @keyframes grow{from{transform:scaleY(.3)}}
 
 /* Experience */
-.tl{list-style:none;max-width:760px;border-left:2px solid var(--line);margin-left:8px}
+.exp{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:64px;align-items:start}
+.tl{position:relative;list-style:none;border-left:2px solid var(--line);margin-left:8px}
+.tl::before{content:"";position:absolute;left:-2px;top:0;bottom:0;width:2px;background:linear-gradient(var(--cyan),var(--violet));transform-origin:0 0}
 .tl li{position:relative;padding:0 0 40px 30px}
 .tl li:last-child{padding-bottom:0}
-.tl li::before{content:"";position:absolute;left:-9px;top:8px;width:16px;height:16px;border-radius:50%;background:var(--ink-2);border:3px solid var(--cyan);box-shadow:0 0 14px rgba(61,214,255,.6)}
-.tl li:first-child::before{background:var(--cyan);animation:ping 2s ease-out infinite}
-@keyframes ping{0%{box-shadow:0 0 0 0 rgba(61,214,255,.7)}100%{box-shadow:0 0 0 14px rgba(61,214,255,0)}}
+.tl li::before,.tl li:first-child::after{content:"";position:absolute;box-sizing:border-box;left:-12px;top:7px;width:22px;height:22px;border-radius:50%;background:var(--ink-2);border:3px solid var(--cyan);box-shadow:0 0 14px var(--glow-strong)}
+.tl li:first-child::before{background:var(--cyan)}
+.tl li:first-child::after{background:none;opacity:0;animation:ping 2s ease-out infinite}
+@keyframes ping{from{opacity:.8;transform:scale(1)}to{opacity:0;transform:scale(2.1)}}
 .tl h3{font:800 1.6rem/1.2 var(--display)}
 .tl .when{color:var(--cyan);font:500 .9rem var(--mono);margin:6px 0 10px;letter-spacing:.04em}
 .tl p{color:var(--muted)}
-.more{margin-top:64px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
-.more>div{padding:22px;background:rgba(4,10,30,.6);border:1px solid var(--line)}
+.more{display:grid;gap:16px;position:sticky;top:90px}
+.more>div{padding:22px;border-radius:var(--r-card);background:var(--panel);border:1px solid var(--line)}
 .more h3{font:800 1.2rem var(--display);margin-bottom:8px;color:var(--cyan)}
 .more p,.more li{color:var(--muted)}
 .more ul{list-style:none}
 
 /* Contact */
-.contact{background:linear-gradient(135deg,#0B2BD6,var(--blue) 60%,var(--violet));overflow:hidden}
-.contact .kicker{color:#fff;opacity:.85}
+.contact{background:linear-gradient(135deg,#0B2BD6,var(--blue) 60%,var(--violet));overflow:hidden;overflow:clip}
+.contact p.kicker{color:#fff;opacity:.85;font-size:.85rem;max-width:none;margin-bottom:14px}
 .contact h2{background:none;color:#fff}
 .contact p{font-size:1.3rem;max-width:36ch;margin-bottom:30px}
-.contact .mail{font:800 clamp(1.4rem,5vw,3rem) var(--display);word-break:break-all;display:inline-block;margin-bottom:12px}
+.contact .mail{font:800 clamp(1rem,5.3vw,3rem) var(--display);overflow-wrap:anywhere;display:inline-block;margin-bottom:12px}
 .contact .loc{font:400 .95rem var(--mono);opacity:.9;margin-bottom:32px}
+#copy{display:inline-flex;align-items:center;min-height:44px;margin:0 0 14px 14px;padding:8px 18px;border-radius:var(--r-pill);border:1px solid rgba(255,255,255,.55);background:rgba(4,10,30,.25);color:#fff;font:600 .95rem var(--body);cursor:pointer;vertical-align:middle}
+#copy[hidden]{display:none}
+#copy:hover{background:rgba(4,10,30,.5)}
 footer{padding:28px 0;color:var(--muted);font:400 .85rem var(--mono);background:var(--ink)}
 footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 
-.rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
-.rv.in{opacity:1;transform:none}
-
-@media(max-width:900px){
-  .hero{padding-top:40px}
-  .orb{position:relative;right:auto;top:auto;transform:none;width:min(78vw,340px);margin:0 auto 34px;z-index:1}
-  .hudtag.a{left:0}.hudtag.b{right:0}.hudtag.c{display:none}
-  .p{padding-right:30px}
-  .art{position:static;transform:none;display:block;width:min(100%,260px);margin:0 0 20px}
+/* Scroll motion. Native scroll-driven timelines where the browser has them; otherwise an
+   IntersectionObserver adds .in. Nothing is ever hidden unless motion is welcome. */
+@keyframes show{to{opacity:1}}
+@keyframes reveal{from{opacity:0;translate:0 var(--rise)}to{opacity:1;translate:0 0}}
+@keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes draw{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.stat:nth-child(2n),.p:nth-child(2n),.principles>:nth-child(2){--lag:3%}
+.principles>:nth-child(3){--lag:6%}
+.principles>:nth-child(4){--lag:9%}
+@media(prefers-reduced-motion:no-preference){
+  /* The hero waits for GSAP, but never longer than 1.2s, and shows even if no script runs */
+  .pre .intro>*,.pre .orb{opacity:0;animation:show 1ms 1.2s forwards}
+  @supports (animation-timeline:view()){
+    .rv{animation:reveal 1ms var(--ease) both;animation-timeline:view();animation-range:cover var(--lag) cover calc(18% + var(--lag))}
+    .progress{animation:fill 1ms linear both;animation-timeline:scroll(root)}
+    .tl::before{animation:draw 1ms linear both;animation-timeline:view();animation-range:cover 40vh cover calc(100% - 60vh)}
+  }
+  @supports not (animation-timeline:view()){
+    .js .rv{opacity:0;translate:0 var(--rise);transition:opacity var(--slow) var(--ease),translate var(--slow) var(--ease)}
+    .js .rv.in{opacity:1;translate:0 0}
+  }
 }
-@media(max-width:640px){nav b{display:none}nav ul{gap:16px;font-size:.88rem}.hero{padding-bottom:80px}section{padding:70px 0}.stat b{font-size:2.5rem}}
+/* Loops rest while their section is off screen */
+.off *,.off *::before,.off *::after{animation-play-state:paused!important}
+
+@media(max-width:960px){
+  .hero{padding:44px 0 72px}
+  .hero .wrap{grid-template-columns:minmax(0,1fr);gap:34px}
+  .orb,.intro{grid-column:1;grid-row:auto}
+  .orb{width:min(78vw,340px);margin:0 auto}
+  .hudtag.a{left:-3%}.hudtag.b{right:0}.hudtag.c{right:-3%}
+  .hero h1{font-size:clamp(2.9rem,14.5vw,6rem)}
+  .split,.exp{grid-template-columns:minmax(0,1fr);gap:40px}
+  .more{position:static;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+}
+@media(max-width:760px){
+  .projects,.principles{grid-template-columns:minmax(0,1fr)}
+  .panel{grid-template-columns:minmax(0,1fr);gap:14px}
+  .panel .chips li{padding:6px 14px;font-size:.94rem}
+  section{padding:72px 0}
+  .p{padding:0 22px 24px}.art{width:calc(100% + 44px);margin:0 -22px 22px;height:170px}
+  .stat{padding:18px 16px}.stat b{font-size:2.5rem}
+  .js #menu{display:block}
+  .js nav ul{display:none;position:absolute;left:0;right:0;top:60px;flex-direction:column;padding:10px 12px 16px;background:#040A1E;border-bottom:1px solid var(--line)}
+  .js nav ul.open{display:flex;animation:drop var(--fast) var(--ease)}
+  @keyframes drop{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+  nav ul{overflow-x:auto}
+  nav li a{padding:12px 14px;font-size:1.05rem}
+  #copy{margin-left:0}
+  .kicker{font-size:.76rem;letter-spacing:.06em}.term{font-size:.84rem}
+}
+/* Two lines reserved, so typing never pushes the page around */
+@media(max-width:1010px){.term p{min-height:2.75em}}
 @media(hover:none){.glow{display:none}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.glow{display:none}}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .glow,.progress{display:none}
+}
+@media print{
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .js .rv{opacity:1!important;translate:none!important}
+}
 </style>
 </head>
 <body>
@@ -212,8 +303,9 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 
 <nav aria-label="Main">
   <div class="wrap">
-    <b><i>~/</i>thomas.venkateshan</b>
-    <ul>
+    <a class="brand" href="#top"><i>~/</i>thomas.venkateshan</a>
+    <button id="menu" type="button" aria-expanded="false" aria-controls="links"><span class="sr">Menu</span><i></i><i></i></button>
+    <ul id="links">
       <li><a href="#about">About</a></li>
       <li><a href="#architecture">Architecture</a></li>
       <li><a href="#skills">Skills</a></li>
@@ -225,22 +317,21 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
   <div class="progress" aria-hidden="true"></div>
 </nav>
 
-<header class="hero">
+<header class="hero" id="top">
   <canvas id="net" aria-hidden="true"></canvas>
+  <div class="wrap">
   <div class="orb">
-    <svg viewBox="0 0 400 400" aria-hidden="true">
-      <g class="ring r1"><circle cx="200" cy="200" r="122" fill="none" stroke="#fff" stroke-opacity=".55" stroke-dasharray="4 8"/><circle cx="322" cy="200" r="8" fill="#fff"/><circle cx="78" cy="200" r="5" fill="#3DD6FF"/></g>
-      <g class="ring r2"><circle cx="200" cy="200" r="158" fill="none" stroke="#fff" stroke-opacity=".35"/><circle cx="200" cy="42" r="7" fill="#3DD6FF"/><circle cx="358" cy="200" r="5" fill="#fff"/></g>
-      <g class="ring r3"><circle cx="200" cy="200" r="192" fill="none" stroke="#fff" stroke-opacity=".22" stroke-dasharray="2 10"/><circle cx="200" cy="392" r="6" fill="#fff"/><circle cx="8" cy="200" r="4" fill="#7B4DFF"/></g>
-    </svg>
-    <img src="thomas.png" alt="Portrait of Thomas Venkateshan" width="1254" height="1254">
+    <svg class="ring r1" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="142" fill="none" stroke="#fff" stroke-opacity=".55" stroke-dasharray="4 8"/><circle cx="342" cy="200" r="8" fill="#fff"/><circle cx="58" cy="200" r="5" fill="#3DD6FF"/></svg>
+    <svg class="ring r2" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="168" fill="none" stroke="#fff" stroke-opacity=".35"/><circle cx="200" cy="32" r="7" fill="#3DD6FF"/><circle cx="368" cy="200" r="5" fill="#fff"/></svg>
+    <svg class="ring r3" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="192" fill="none" stroke="#fff" stroke-opacity=".22" stroke-dasharray="2 10"/><circle cx="200" cy="392" r="6" fill="#fff"/><circle cx="8" cy="200" r="4" fill="#7B4DFF"/></svg>
+    <img src="thomas.jpg" alt="Portrait of Thomas Venkateshan" width="720" height="720">
     <div class="scan" aria-hidden="true"></div>
     <span class="hudtag a" aria-hidden="true"><i>ID</i> // THOMAS.V</span>
     <span class="hudtag c" aria-hidden="true"><i>STACK</i> // RAG · AGENTS</span>
     <span class="hudtag b" aria-hidden="true"><span class="dot"></span>BUILDING AI SYSTEMS</span>
   </div>
-  <div class="wrap">
-    <p class="kicker">// Software Engineer · 4 years</p>
+  <div class="intro">
+    <p class="kicker">// Backend + Generative AI · 4 years</p>
     <h1><span>Thomas</span><span>Venkateshan</span></h1>
     <p class="role">Software Engineer</p>
     <p class="tag">I build scalable backends and production-ready Generative AI systems, from data and retrieval to agents, APIs and the cloud.</p>
@@ -254,21 +345,25 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
       <a class="btn ghost" href="#contact">Get in touch</a>
     </div>
   </div>
+  </div>
 </header>
 
 <main>
 <section id="about" class="about">
   <div class="wrap">
     <p class="kicker">// 01 · About</p>
-    <h2>About</h2>
+    <h2 class="rv">About</h2>
+    <div class="split"><div>
     <p class="big">I’m a Software Engineer with 4 years of experience in backend development and Generative AI.</p>
     <p>I build scalable applications with Python, Django, FastAPI and PostgreSQL, and AI-powered solutions with RAG, agentic AI with LangGraph and LangChain, and large language models. I integrate GPT, Gemini and Claude with enterprise systems and design cloud-native architectures on AWS and Google Cloud.</p>
     <p>I enjoy solving hard engineering problems, delivering AI systems that hold up in production, and building backends that drive measurable business value.</p>
+    </div>
     <div class="stats">
-      <div class="stat hud"><b data-count="4">4</b><span>years building backends and Generative AI</span><small>2022 → NOW</small></div>
-      <div class="stat hud"><b data-count="4">4</b><span>AI platforms built, from documents to education</span><small>EKKO · INFACT · LINCTRAC · ATTESTA</small></div>
-      <div class="stat hud"><b data-count="3">3</b><span>LLM families integrated with enterprise systems</span><small>GPT · GEMINI · CLAUDE</small></div>
-      <div class="stat hud"><b data-count="2">2</b><span>cloud platforms for deployment</span><small>AWS · GOOGLE CLOUD</small></div>
+      <div class="stat rv"><b>4</b><span>years building backends and Generative AI</span><small>2022 → NOW</small></div>
+      <div class="stat rv"><b>4</b><span>AI platforms built, from documents to education</span><small>EKKO · INFACT · LINCTRAC · ATTESTA</small></div>
+      <div class="stat rv"><b>3</b><span>LLM families integrated with enterprise systems</span><small>GPT · GEMINI · CLAUDE</small></div>
+      <div class="stat rv"><b>2</b><span>cloud platforms for deployment</span><small>AWS · GOOGLE CLOUD</small></div>
+    </div>
     </div>
   </div>
 </section>
@@ -276,22 +371,22 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 <section id="architecture" class="band">
   <div class="wrap">
     <p class="kicker">// 02 · Architecture</p>
-    <h2>How I architect AI solutions</h2>
+    <h2 class="rv">How I architect AI solutions</h2>
     <p class="lede">The blueprint behind the platforms I build: your data is indexed for retrieval, agents ground the model in it, and answers stream back through a fast API. All of it runs cloud-native.</p>
-    <div class="archbox hud">
+    <div class="archbox hud rv">
       <div class="archscroll">
       <svg class="arch" viewBox="0 0 1000 440" role="img" aria-labelledby="archt">
         <title id="archt">Architecture diagram. Data sources are ingested and embedded into a vector database. Users call an API layer built with FastAPI and Django, which hands requests to an agent orchestrator built as a LangGraph state graph. The graph routes each request, retrieves, calls tools and loops until it can answer. The orchestrator pulls context through a retriever from the vector database and calls GPT, Gemini or Claude. Responses stream back to users. Everything except the users and data sources runs on AWS or Google Cloud.</title>
         <rect class="cloud" x="250" y="14" width="738" height="394" rx="14"/>
         <text class="lab" x="268" y="38">☁ AWS · GOOGLE CLOUD</text>
 
-        <path id="e1" class="edge" d="M220 92H270"/>
-        <path id="e2" class="edge" d="M460 92H510"/>
-        <path id="e3" class="edge" d="M700 92H770"/>
-        <path id="e4" class="edge" d="M865 124V212H605V290"/>
-        <path id="e5" class="edge" d="M220 322H270"/>
-        <path id="e6" class="edge" d="M460 322H510"/>
-        <path id="e7" class="edge" d="M700 322H770"/>
+        <path class="edge" d="M220 92H270"/>
+        <path class="edge" d="M460 92H510"/>
+        <path class="edge" d="M700 92H770"/>
+        <path class="edge" d="M865 124V212H605V290"/>
+        <path class="edge" d="M220 322H270"/>
+        <path class="edge" d="M460 322H510"/>
+        <path class="edge" d="M700 322H770"/>
         <path class="back" d="M865 354V392H125V354"/>
         <text class="lab v" x="420" y="386">◂ STREAMED RESPONSE</text>
         <text class="lab" x="618" y="204">CONTEXT</text>
@@ -300,7 +395,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
           <rect class="lgbox" x="270" y="146" width="320" height="122" rx="10"/>
           <text class="lab v" x="284" y="168">LANGGRAPH · STATE GRAPH</text>
           <path class="edge" d="M340 199H354"/><path class="edge" d="M418 199H432"/><path class="edge" d="M496 199H510"/>
-          <path id="lgl" class="back" d="M464 212V238H308V212"/>
+          <path class="back" d="M464 212V238H308V212"/>
           <text class="lab v" x="320" y="256">↺ LOOP UNTIL DONE</text>
           <g class="mini"><rect x="280" y="186" width="60" height="26" rx="5"/><text x="310" y="203">route</text></g>
           <g class="mini"><rect x="354" y="186" width="64" height="26" rx="5"/><text x="386" y="203">retrieve</text></g>
@@ -310,33 +405,36 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
         </g>
 
         <g class="node"><rect x="30" y="60" width="190" height="64" rx="8"/><text class="t" x="46" y="88">Data sources</text><text class="s" x="46" y="108">docs · email · records</text></g>
-        <g class="node" style="animation-delay:.5s"><rect x="270" y="60" width="190" height="64" rx="8"/><text class="t" x="286" y="88">Ingest + embed</text><text class="s" x="286" y="108">chunk · vectorize</text></g>
-        <g class="node" style="animation-delay:1s"><rect x="510" y="60" width="190" height="64" rx="8"/><text class="t" x="526" y="88">Vector DB</text><text class="s" x="526" y="108">FAISS·Chroma·Pinecone</text></g>
-        <g class="node" style="animation-delay:1.5s"><rect x="770" y="60" width="190" height="64" rx="8"/><text class="t" x="786" y="88">Retriever</text><text class="s" x="786" y="108">semantic search · RAG</text></g>
+        <g class="node"><rect x="270" y="60" width="190" height="64" rx="8"/><text class="t" x="286" y="88">Ingest + embed</text><text class="s" x="286" y="108">chunk · vectorize</text></g>
+        <g class="node"><rect x="510" y="60" width="190" height="64" rx="8"/><text class="t" x="526" y="88">Vector DB</text><text class="s" x="526" y="108">FAISS·Chroma·Pinecone</text></g>
+        <g class="node"><rect x="770" y="60" width="190" height="64" rx="8"/><text class="t" x="786" y="88">Retriever</text><text class="s" x="786" y="108">semantic search · RAG</text></g>
         <g class="node"><rect x="30" y="290" width="190" height="64" rx="8"/><text class="t" x="46" y="318">Users</text><text class="s" x="46" y="338">web · apps · teams</text></g>
-        <g class="node" style="animation-delay:.5s"><rect x="270" y="290" width="190" height="64" rx="8"/><text class="t" x="286" y="318">API layer</text><text class="s" x="286" y="338">FastAPI · Django</text></g>
-        <g class="node core" style="animation-delay:1s"><rect x="510" y="290" width="190" height="64" rx="8"/><text class="t" x="526" y="318">Agent orchestrator</text><text class="s" x="526" y="338" style="fill:#E3EBFF">LangGraph · LangChain</text></g>
-        <g class="node" style="animation-delay:1.5s"><rect x="770" y="290" width="190" height="64" rx="8"/><text class="t" x="786" y="318">LLMs</text><text class="s" x="786" y="338">GPT · Gemini · Claude</text></g>
+        <g class="node"><rect x="270" y="290" width="190" height="64" rx="8"/><text class="t" x="286" y="318">API layer</text><text class="s" x="286" y="338">FastAPI · Django</text></g>
+        <g class="node core"><rect x="510" y="290" width="190" height="64" rx="8"/><text class="t" x="526" y="318">Agent orchestrator</text><text class="s" x="526" y="338" style="fill:#E3EBFF">LangGraph · LangChain</text></g>
+        <g class="node"><rect x="770" y="290" width="190" height="64" rx="8"/><text class="t" x="786" y="318">LLMs</text><text class="s" x="786" y="338">GPT · Gemini · Claude</text></g>
 
-        <g fill="#fff">
-          <circle r="4"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#e1"/></animateMotion></circle>
-          <circle r="4"><animateMotion dur="1.6s" begin=".4s" repeatCount="indefinite"><mpath href="#e2"/></animateMotion></circle>
-          <circle r="4"><animateMotion dur="1.6s" begin=".8s" repeatCount="indefinite"><mpath href="#e3"/></animateMotion></circle>
-          <circle r="4" fill="#3DD6FF"><animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#e4"/></animateMotion></circle>
-          <circle r="4"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#e5"/></animateMotion></circle>
-          <circle r="4"><animateMotion dur="1.6s" begin=".4s" repeatCount="indefinite"><mpath href="#e6"/></animateMotion></circle>
-          <circle r="4"><animateMotion dur="1.6s" begin=".8s" repeatCount="indefinite"><mpath href="#e7"/></animateMotion></circle>
-          <circle r="3.5" fill="#B9A2FF"><animateMotion dur="2s" repeatCount="indefinite"><mpath href="#lgl"/></animateMotion></circle>
+        <g class="dots" fill="#fff">
+          <circle class="flow" cx="220" cy="92" r="4" style="--dx:50px;--d:-0s"/>
+          <circle class="flow" cx="460" cy="92" r="4" style="--dx:50px;--d:-0.4s"/>
+          <circle class="flow" cx="700" cy="92" r="4" style="--dx:70px;--d:-0.8s"/>
+          <circle class="flow" cx="220" cy="322" r="4" style="--dx:50px;--d:-0s"/>
+          <circle class="flow" cx="460" cy="322" r="4" style="--dx:50px;--d:-0.4s"/>
+          <circle class="flow" cx="700" cy="322" r="4" style="--dx:70px;--d:-0.8s"/>
+          <circle class="flow ctx" cx="865" cy="124" r="4" fill="#3DD6FF" style="--t:2.8s"/>
+          <circle class="flow loop" cx="464" cy="212" r="3.5" fill="#B9A2FF" style="--t:2.2s"/>
+          <circle class="flow reply" cx="865" cy="354" r="3.5" fill="#B9A2FF" style="--t:5.4s;--d:-0s"/>
+          <circle class="flow reply" cx="865" cy="354" r="3.5" fill="#B9A2FF" style="--t:5.4s;--d:-1.8s"/>
+          <circle class="flow reply" cx="865" cy="354" r="3.5" fill="#B9A2FF" style="--t:5.4s;--d:-3.6s"/>
         </g>
       </svg>
       </div>
       <p class="swipe" aria-hidden="true">SWIPE TO EXPLORE →</p>
     </div>
     <div class="principles">
-      <div class="hud"><small>PRINCIPLE 01</small><h3>Retrieval before generation</h3><p>Ground every answer in the client’s own data with RAG over FAISS, Chroma or Pinecone.</p></div>
-      <div class="hud"><small>PRINCIPLE 02</small><h3>Agents that act</h3><p>Stateful agent graphs in LangGraph that route, retrieve, call tools and loop until the job is done, with LangChain for the building blocks.</p></div>
-      <div class="hud"><small>PRINCIPLE 03</small><h3>The right model for the job</h3><p>GPT, Gemini and Claude integrated with enterprise systems, matched to each task.</p></div>
-      <div class="hud"><small>PRINCIPLE 04</small><h3>Fast, lean, cloud-native</h3><p>Streaming responses, cost-optimized LLM calls and deployments on AWS and GCP.</p></div>
+      <div class="rv"><h3>Retrieval before generation</h3><p>Ground every answer in the client’s own data with RAG over FAISS, Chroma or Pinecone.</p></div>
+      <div class="rv"><h3>Agents that act</h3><p>Stateful agent graphs in LangGraph that route, retrieve, call tools and loop until the job is done, with LangChain for the building blocks.</p></div>
+      <div class="rv"><h3>The right model for the job</h3><p>GPT, Gemini and Claude integrated with enterprise systems, matched to each task.</p></div>
+      <div class="rv"><h3>Fast, lean, cloud-native</h3><p>Streaming responses, cost-optimized LLM calls and deployments on AWS and GCP.</p></div>
     </div>
   </div>
 </section>
@@ -344,12 +442,12 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 <section id="skills">
   <div class="wrap">
     <p class="kicker">// 03 · Skills</p>
-    <h2>Skills</h2>
+    <h2 class="rv">Skills</h2>
     <div class="skillgrid">
-      <div class="panel hud"><h3>Generative AI</h3><small>MODULE_01</small><ul class="chips"><li>Large language models</li><li>GPT</li><li>Gemini</li><li>Claude</li><li>Prompt engineering</li><li>Agentic AI</li><li>LangGraph</li><li>LangChain</li><li>RAG</li></ul></div>
-      <div class="panel hud"><h3>Vector databases</h3><small>MODULE_02</small><ul class="chips"><li>FAISS</li><li>Chroma</li><li>Pinecone</li></ul></div>
-      <div class="panel hud"><h3>Backend</h3><small>MODULE_03</small><ul class="chips"><li>Python</li><li>Django</li><li>FastAPI</li><li>REST APIs</li><li>PostgreSQL</li><li>MySQL</li></ul></div>
-      <div class="panel hud"><h3>Cloud and DevOps</h3><small>MODULE_04</small><ul class="chips"><li>AWS</li><li>Google Cloud</li><li>Vertex AI</li><li>Git</li><li>Jenkins</li><li>MLOps</li></ul></div>
+      <div class="panel rv"><h3>Generative AI</h3><ul class="chips"><li>Large language models</li><li>GPT</li><li>Gemini</li><li>Claude</li><li>Prompt engineering</li><li>Agentic AI</li><li>LangGraph</li><li>LangChain</li><li>RAG</li></ul></div>
+      <div class="panel rv"><h3>Vector databases</h3><ul class="chips"><li>FAISS</li><li>Chroma</li><li>Pinecone</li></ul></div>
+      <div class="panel rv"><h3>Backend</h3><ul class="chips"><li>Python</li><li>Django</li><li>FastAPI</li><li>REST APIs</li><li>PostgreSQL</li><li>MySQL</li></ul></div>
+      <div class="panel rv"><h3>Cloud and DevOps</h3><ul class="chips"><li>AWS</li><li>Google Cloud</li><li>Vertex AI</li><li>Git</li><li>Jenkins</li><li>MLOps</li></ul></div>
     </div>
   </div>
 </section>
@@ -357,10 +455,11 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 <section id="projects" class="band">
   <div class="wrap">
     <p class="kicker">// 04 · Projects</p>
-    <h2>Projects</h2>
+    <h2 class="rv">Projects</h2>
+    <div class="projects">
 
-    <article class="p hud">
-      <svg class="art" viewBox="0 0 240 160" aria-hidden="true"><g class="ln"><path d="M120 80L40 30M120 80L40 130M120 80L200 30M120 80L200 130"/></g><circle cx="120" cy="80" r="26" fill="url(#core)"/><circle cx="120" cy="80" r="9" fill="#fff"/><g class="nd"><circle cx="40" cy="30" r="9"/><circle cx="40" cy="130" r="9"/><circle cx="200" cy="30" r="9"/><circle cx="200" cy="130" r="9"/></g><circle r="3.5" fill="#fff"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M40 30L120 80"/></circle><circle r="3.5" fill="#fff"><animateMotion dur="2.4s" begin="0.6s" repeatCount="indefinite" path="M40 130L120 80"/></circle><circle r="3.5" fill="#fff"><animateMotion dur="2.4s" begin="1.2s" repeatCount="indefinite" path="M200 30L120 80"/></circle><circle r="3.5" fill="#fff"><animateMotion dur="2.4s" begin="1.8s" repeatCount="indefinite" path="M200 130L120 80"/></circle></svg>
+    <article class="p rv">
+      <svg class="art" viewBox="0 0 240 160" aria-hidden="true"><g class="ln"><path d="M120 80L40 30M120 80L40 130M120 80L200 30M120 80L200 130"/></g><circle cx="120" cy="80" r="26" fill="url(#core)"/><circle cx="120" cy="80" r="9" fill="#fff"/><g class="nd"><circle cx="40" cy="30" r="9"/><circle cx="40" cy="130" r="9"/><circle cx="200" cy="30" r="9"/><circle cx="200" cy="130" r="9"/></g><circle class="flow" cx="40" cy="30" r="3.5" fill="#fff" style="--dx:80px;--dy:50px;--t:2.4s;--d:0s"/><circle class="flow" cx="40" cy="130" r="3.5" fill="#fff" style="--dx:80px;--dy:-50px;--t:2.4s;--d:-0.6s"/><circle class="flow" cx="200" cy="30" r="3.5" fill="#fff" style="--dx:-80px;--dy:50px;--t:2.4s;--d:-1.2s"/><circle class="flow" cx="200" cy="130" r="3.5" fill="#fff" style="--dx:-80px;--dy:-50px;--t:2.4s;--d:-1.8s"/></svg>
       <p class="idx">01 / 04 · AGENTIC AI</p>
       <h3>EKKO</h3>
       <p class="kind">AI content automation platform</p>
@@ -369,8 +468,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
       <ul class="chips"><li>Agentic AI</li><li>RAG</li><li>LangChain</li><li>Pinecone</li><li>GPT</li><li>Claude</li><li>Gemini</li><li>AWS</li></ul>
     </article>
 
-    <article class="p hud">
-      <svg class="art" viewBox="0 0 240 160" aria-hidden="true"><circle class="ln" cx="120" cy="80" r="52" stroke-dasharray="3 6"/><circle cx="120" cy="80" r="26" fill="url(#core)"/><circle cx="120" cy="80" r="9" fill="#fff"/><g class="nd"><circle cx="120" cy="28" r="8"/><circle cx="172" cy="80" r="8"/><circle cx="120" cy="132" r="8"/><circle cx="68" cy="80" r="8"/></g><circle r="4" fill="#fff"><animateMotion dur="5s" repeatCount="indefinite" path="M120 28A52 52 0 1 1 119.9 28"/></circle></svg>
+    <article class="p rv">
+      <svg class="art" viewBox="0 0 240 160" aria-hidden="true"><circle class="ln" cx="120" cy="80" r="52" stroke-dasharray="3 6"/><circle cx="120" cy="80" r="26" fill="url(#core)"/><circle cx="120" cy="80" r="9" fill="#fff"/><g class="nd"><circle cx="120" cy="28" r="8"/><circle cx="172" cy="80" r="8"/><circle cx="120" cy="132" r="8"/><circle cx="68" cy="80" r="8"/></g><circle class="orbit" cx="120" cy="28" r="4" fill="#fff"/></svg>
       <p class="idx">02 / 04 · VERTEX AI</p>
       <h3>INFACT</h3>
       <p class="kind">AI-powered education platform</p>
@@ -379,8 +478,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
       <ul class="chips"><li>Vertex AI</li><li>Gemini</li><li>Google Cloud</li><li>Streaming responses</li><li>LLM cost optimization</li></ul>
     </article>
 
-    <article class="p hud">
-      <svg class="art" viewBox="0 0 240 160" aria-hidden="true"><g class="ln"><path d="M24 28L96 80M24 64L96 80M24 100L96 80M24 136L96 80"/></g><g class="nd"><circle cx="24" cy="28" r="7"/><circle cx="24" cy="64" r="7"/><circle cx="24" cy="100" r="7"/><circle cx="24" cy="136" r="7"/></g><circle cx="100" cy="80" r="24" fill="url(#core)"/><circle cx="100" cy="80" r="8" fill="#fff"/><rect class="bar" x="148" y="100" width="16" height="40" rx="3"/><rect class="bar" x="170" y="70" width="16" height="70" rx="3" style="animation-delay:.4s"/><rect class="bar" x="192" y="85" width="16" height="55" rx="3" style="animation-delay:.8s"/><rect class="bar" x="214" y="45" width="16" height="95" rx="3" style="animation-delay:1.2s"/><circle r="3.5" fill="#fff"><animateMotion dur="2.6s" begin="0s" repeatCount="indefinite" path="M24 28L100 80"/></circle><circle r="3.5" fill="#fff"><animateMotion dur="2.6s" begin="1.3s" repeatCount="indefinite" path="M24 100L100 80"/></circle></svg>
+    <article class="p rv">
+      <svg class="art" viewBox="0 0 240 160" aria-hidden="true"><g class="ln"><path d="M24 28L96 80M24 64L96 80M24 100L96 80M24 136L96 80"/></g><g class="nd"><circle cx="24" cy="28" r="7"/><circle cx="24" cy="64" r="7"/><circle cx="24" cy="100" r="7"/><circle cx="24" cy="136" r="7"/></g><circle cx="100" cy="80" r="24" fill="url(#core)"/><circle cx="100" cy="80" r="8" fill="#fff"/><rect class="bar" x="148" y="100" width="16" height="40" rx="3"/><rect class="bar" x="170" y="70" width="16" height="70" rx="3" style="animation-delay:.4s"/><rect class="bar" x="192" y="85" width="16" height="55" rx="3" style="animation-delay:.8s"/><rect class="bar" x="214" y="45" width="16" height="95" rx="3" style="animation-delay:1.2s"/><circle class="flow" cx="24" cy="28" r="3.5" fill="#fff" style="--dx:76px;--dy:52px;--t:2.6s;--d:0s"/><circle class="flow" cx="24" cy="100" r="3.5" fill="#fff" style="--dx:76px;--dy:-20px;--t:2.6s;--d:-1.3s"/></svg>
       <p class="idx">03 / 04 · AI ANALYTICS</p>
       <h3>LINCTRAC</h3>
       <p class="kind">Learning management system modernization</p>
@@ -389,8 +488,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
       <ul class="chips"><li>Python</li><li>Django</li><li>REST APIs</li><li>PostgreSQL</li><li>Microsoft email integration</li><li>AI analytics</li></ul>
     </article>
 
-    <article class="p hud">
-      <svg class="art" viewBox="0 0 240 160" aria-hidden="true"><g class="nd"><rect x="16" y="26" width="46" height="60" rx="6"/><rect x="28" y="40" width="46" height="60" rx="6"/><rect x="40" y="54" width="46" height="60" rx="6"/></g><g class="ln"><path d="M96 84H226"/></g><circle class="blink" cx="116" cy="84" r="7"/><circle class="blink" cx="150" cy="84" r="7" style="animation-delay:.6s"/><circle class="blink" cx="184" cy="84" r="7" style="animation-delay:1.2s"/><circle class="blink" cx="218" cy="84" r="7" style="animation-delay:1.8s"/><circle r="3.5" fill="#fff"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M90 84H218"/></circle></svg>
+    <article class="p rv">
+      <svg class="art" viewBox="0 0 240 160" aria-hidden="true"><g class="nd"><rect x="16" y="26" width="46" height="60" rx="6"/><rect x="28" y="40" width="46" height="60" rx="6"/><rect x="40" y="54" width="46" height="60" rx="6"/></g><g class="ln"><path d="M96 84H226"/></g><circle class="nd" cx="116" cy="84" r="7"/><circle class="lit" cx="116" cy="84" r="7" style="--d:0s"/><circle class="nd" cx="150" cy="84" r="7"/><circle class="lit" cx="150" cy="84" r="7" style="--d:.6s"/><circle class="nd" cx="184" cy="84" r="7"/><circle class="lit" cx="184" cy="84" r="7" style="--d:1.2s"/><circle class="nd" cx="218" cy="84" r="7"/><circle class="lit" cx="218" cy="84" r="7" style="--d:1.8s"/><circle class="flow" cx="90" cy="84" r="3.5" fill="#fff" style="--dx:128px;--dy:0px;--t:2.4s;--d:0s"/></svg>
       <p class="idx">04 / 04 · DOCUMENT INTELLIGENCE</p>
       <h3>Attesta</h3>
       <p class="kind">Document intelligence platform</p>
@@ -398,6 +497,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
       <p>An AI-powered document intelligence platform for semantic document search and information extraction, built on LangChain, ChromaDB and RAG with high-performance backend processing.</p>
       <ul class="chips"><li>LangChain</li><li>ChromaDB</li><li>RAG</li><li>Semantic search</li><li>Information extraction</li></ul>
     </article>
+    </div>
 
   </div>
 </section>
@@ -405,24 +505,25 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 <section id="experience">
   <div class="wrap">
     <p class="kicker">// 05 · Experience</p>
-    <h2>Experience</h2>
+    <h2 class="rv">Experience</h2>
+    <div class="exp">
     <ol class="tl">
-      <li>
+      <li class="rv">
         <h3>Software Engineer</h3>
         <p class="when">CAP DIGISOFT SOLUTIONS PVT LTD · 2025 → PRESENT</p>
         <p>Develop scalable backend applications and production-ready Generative AI solutions with Python, Django, FastAPI, LangChain, RAG and agentic AI. Integrate LLMs (GPT, Gemini and Claude) with enterprise systems, optimize cloud deployments on AWS and GCP, and mentor junior developers.</p>
       </li>
-      <li>
+      <li class="rv">
         <h3>Software Developer</h3>
         <p class="when">CAP DIGISOFT SOLUTIONS PVT LTD · 2024 → 2025</p>
         <p>Built production-ready Generative AI features and scalable backends with Python, Django, FastAPI, LangChain and RAG, and deployed them on AWS and GCP.</p>
       </li>
-      <li>
+      <li class="rv">
         <h3>Junior Python Developer</h3>
         <p class="when">CAP DIGISOFT SOLUTIONS PVT LTD · 2023 → 2024</p>
         <p>Developed enterprise backend applications with Python, Django, PostgreSQL and REST APIs while growing into Generative AI, RAG and cloud. Built scalable AI-powered solutions and optimized application performance.</p>
       </li>
-      <li>
+      <li class="rv">
         <h3>Trainee Python Developer</h3>
         <p class="when">CAP DIGISOFT SOLUTIONS PVT LTD · 2022 → 2023</p>
         <p>Built a strong foundation in Python, Django, SQL, machine learning and natural language processing while developing backend applications and REST APIs.</p>
@@ -430,9 +531,10 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
     </ol>
 
     <div class="more">
-      <div class="hud"><h3>Education</h3><p>Bachelor of Engineering in Computer Science, Paavai College of Engineering, 2016 to 2020.</p></div>
-      <div class="hud"><h3>Certifications</h3><ul><li>Python Bootcamp, Udemy</li><li>Django Bootcamp, Udemy</li><li>MLOps, Udemy</li></ul></div>
-      <div class="hud"><h3>Languages</h3><ul><li>Tamil</li><li>English</li></ul></div>
+      <div class="rv"><h3>Education</h3><p>Bachelor of Engineering in Computer Science, Paavai College of Engineering, 2016 to 2020.</p></div>
+      <div class="rv"><h3>Certifications</h3><ul><li>Python Bootcamp, Udemy</li><li>Django Bootcamp, Udemy</li><li>MLOps, Udemy</li></ul></div>
+      <div class="rv"><h3>Languages</h3><ul><li>Tamil</li><li>English</li></ul></div>
+    </div>
     </div>
   </div>
 </section>
@@ -440,9 +542,10 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 <section id="contact" class="contact">
   <div class="wrap">
     <p class="kicker">// 06 · Contact</p>
-    <h2>Let’s build intelligent systems</h2>
+    <h2 class="rv">Let’s build intelligent systems</h2>
     <p>Have an AI product in mind? Send me an email.</p>
     <a class="mail" href="mailto:thomasvenkateshan@gmail.com">thomasvenkateshan@gmail.com</a>
+    <button id="copy" type="button" hidden>Copy email</button>
     <p class="loc">◉ Namakkal, Tamil Nadu, India</p>
     <div class="btns" style="margin-top:0">
       <a class="btn solid" href="https://github.com/thomas-venkateshan" target="_blank" rel="noopener noreferrer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>GitHub<span class="sr"> (opens in a new tab)</span></a>
@@ -456,54 +559,113 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 
 <script>
 (function(){
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const root=document.documentElement,$=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const still=matchMedia('(prefers-reduced-motion: reduce)');
 
 /* Hero neural network */
-const hero=document.querySelector('.hero'),c=document.getElementById('net'),x=c.getContext('2d');
-let w,h,pts=[],m={x:-999,y:-999};
-function size(){const d=Math.min(devicePixelRatio||1,2);w=hero.clientWidth;h=hero.clientHeight;c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);
- pts=Array.from({length:Math.round(w*h/14000)},()=>({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35}));}
+const hero=$('.hero'),c=$('#net'),x=c.getContext('2d');
+let w=0,h=0,pts=[],m={x:-999,y:-999},raf=0,seen=false;
+const dot=()=>({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35});
+/* Existing dots are stretched to the new size, so a font swap or rotation never reshuffles them */
+function size(){const d=Math.min(devicePixelRatio||1,2),kx=hero.clientWidth/(w||1),ky=hero.clientHeight/(h||1);
+ w=hero.clientWidth;h=hero.clientHeight;c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);
+ for(const p of pts){p.x*=kx;p.y*=ky;}
+ const n=Math.min(Math.round(w*h/14000),110);while(pts.length<n)pts.push(dot());pts.length=n;}
 function draw(){x.clearRect(0,0,w,h);
- for(const p of pts){if(!reduce){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;}}
+ for(const p of pts){if(!still.matches){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;}}
  for(let i=0;i<pts.length;i++){const a=pts[i];x.beginPath();x.arc(a.x,a.y,1.8,0,6.283);x.fillStyle='rgba(255,255,255,.85)';x.fill();
   for(let j=i+1;j<pts.length;j++){const b=pts[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<130){x.strokeStyle='rgba(255,255,255,'+(.28*(1-d/130))+')';x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();}}
-  const dm=Math.hypot(a.x-m.x,a.y-m.y);if(dm<170){x.strokeStyle='rgba(61,214,255,'+(.8*(1-dm/170))+')';x.beginPath();x.moveTo(a.x,a.y);x.lineTo(m.x,m.y);x.stroke();}}
- if(!reduce)requestAnimationFrame(draw);}
+  const dm=Math.hypot(a.x-m.x,a.y-m.y);if(dm<170){x.strokeStyle='rgba(61,214,255,'+(.8*(1-dm/170))+')';x.beginPath();x.moveTo(a.x,a.y);x.lineTo(m.x,m.y);x.stroke();}}}
+function loop(){draw();raf=requestAnimationFrame(loop);}
+function run(){cancelAnimationFrame(raf);if(seen&&!still.matches)loop();else draw();}
 hero.addEventListener('pointermove',e=>{const r=hero.getBoundingClientRect();m.x=e.clientX-r.left;m.y=e.clientY-r.top;});
 hero.addEventListener('pointerleave',()=>{m.x=m.y=-999;});
-addEventListener('resize',()=>{size();if(reduce)draw();});
-size();draw();
-if(reduce)document.querySelectorAll('svg').forEach(v=>v.pauseAnimations&&v.pauseAnimations());
+new ResizeObserver(()=>{if(hero.clientWidth!==w||hero.clientHeight!==h){size();run();}}).observe(hero);
 
 /* Terminal typing */
 const lines=['design RAG pipelines','orchestrate agents with LangGraph','integrate GPT · Gemini · Claude','index data in vector databases','deploy on AWS + Google Cloud'];
-const out=document.getElementById('typed');
-if(reduce){out.textContent=lines[0];}else{
+const out=$('#typed');let timer;
+function type(){clearTimeout(timer);if(still.matches){out.textContent=lines[0];return;}
  let li=0,ci=0,del=false;
- (function tick(){const s=lines[li];out.textContent=s.slice(0,ci);
-  if(!del&&ci<s.length){ci++;setTimeout(tick,55);}
-  else if(!del){del=true;setTimeout(tick,1600);}
-  else if(ci>0){ci--;setTimeout(tick,25);}
-  else{del=false;li=(li+1)%lines.length;setTimeout(tick,300);}})();
-}
+ (function tick(){const s=lines[li];out.textContent=s.slice(0,ci);let ms=300;
+  if(!del&&ci<s.length){ci++;ms=55;}
+  else if(!del){del=true;ms=1600;}
+  else if(ci>0){ci--;ms=25;}
+  else{del=false;li=(li+1)%lines.length;}
+  timer=setTimeout(tick,ms);})();}
+type();
+still.addEventListener('change',()=>{run();type();});
+
+/* Rest the loops that are off screen */
+const idle=new IntersectionObserver(es=>es.forEach(e=>{e.target.classList.toggle('off',!e.isIntersecting);
+ if(e.target===hero){seen=e.isIntersecting;run();}}),{rootMargin:'80px'});
+[hero,...$$('.arch,.art')].forEach(el=>idle.observe(el));
 
 /* Cursor glow */
-const g=document.querySelector('.glow');
-if(!reduce&&matchMedia('(hover:hover)').matches){
+const g=$('.glow');
+if(matchMedia('(hover:hover)').matches){
  addEventListener('pointermove',e=>{g.style.opacity=1;g.style.transform='translate('+e.clientX+'px,'+e.clientY+'px)';},{passive:true});
  document.addEventListener('pointerleave',()=>{g.style.opacity=0;});
 }
 
-/* Scroll progress */
-const bar=document.querySelector('.progress');
-function prog(){const s=document.documentElement;bar.style.transform='scaleX('+(s.scrollTop/((s.scrollHeight-s.clientHeight)||1))+')';}
-addEventListener('scroll',prog,{passive:true});prog();
+/* Navigation: mobile menu and current section */
+const mb=$('#menu'),ul=$('#links');
+function menu(o){ul.classList.toggle('open',o);mb.setAttribute('aria-expanded',o);}
+mb.addEventListener('click',()=>menu(!ul.classList.contains('open')));
+ul.addEventListener('click',e=>{if(e.target.closest('a'))menu(false);});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&ul.classList.contains('open')){menu(false);mb.focus();}});
+const spy=new IntersectionObserver(es=>es.forEach(e=>{const a=ul.querySelector('a[href="#'+e.target.id+'"]');
+ if(e.isIntersecting)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');}),{rootMargin:'-45% 0px -54% 0px'});
+$$('section[id]').forEach(el=>spy.observe(el));
 
-/* Reveal and counters */
-function count(el){const n=+el.dataset.count;if(reduce){el.textContent=n;return;}let t0=null;
- (function step(t){t0=t0||t;const k=Math.min((t-t0)/1200,1);el.textContent=Math.round(n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(step);})(performance.now());}
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');e.target.querySelectorAll('[data-count]').forEach(count);io.unobserve(e.target);}}),{threshold:.15});
-document.querySelectorAll('.p,.stat,.tl li,.panel,.principles div,.archbox,.more>div,h2').forEach(el=>{el.classList.add('rv');io.observe(el);});
+/* Copy email */
+const cp=$('#copy');
+if(navigator.clipboard){cp.hidden=false;cp.addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText('thomasvenkateshan@gmail.com');cp.textContent='Copied';}catch(_){cp.textContent='Copy failed';}
+ setTimeout(()=>{cp.textContent='Copy email';},1800);});}
+
+/* Reveals and progress bar for browsers without scroll-driven animations */
+if(!CSS.supports('animation-timeline','view()')){
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.12});
+ $$('.rv').forEach(el=>io.observe(el));
+ const bar=$('.progress'),prog=()=>{bar.style.transform='scaleX('+(root.scrollTop/((root.scrollHeight-root.clientHeight)||1))+')';};
+ addEventListener('scroll',prog,{passive:true});prog();
+}
+
+/* GSAP: hero intro, hero parallax and the architecture build. matchMedia undoes it all if motion is switched off */
+addEventListener('DOMContentLoaded',()=>{
+ const fresh=root.classList.contains('pre')&&getComputedStyle($('.orb')).opacity<1;root.classList.remove('pre');
+ if(!window.gsap||!window.ScrollTrigger)return;
+ gsap.registerPlugin(ScrollTrigger);
+ const mm=gsap.matchMedia(),ok='(prefers-reduced-motion: no-preference)';
+ /* If GSAP arrived late, leave alone whatever is already on screen */
+ if(fresh)mm.add(ok,()=>{
+  gsap.timeline({defaults:{duration:.9,ease:'power3.out'}})
+   .from('.orb',{scale:.84,opacity:0,duration:1.3,ease:'expo.out'},0)
+   .from('.hero h1 span',{y:56,opacity:0,stagger:.1},.1)
+   .from('.intro>.kicker,.intro>.role,.intro>.tag,.intro>.term,.intro>.btns',{y:22,opacity:0,duration:.7,stagger:.08},.25)
+   .from('.hudtag',{scale:.7,opacity:0,duration:.5,stagger:.12,ease:'back.out(1.8)'},.8);
+ });
+ if(fresh||$('.archbox').getBoundingClientRect().top>innerHeight)mm.add(ok,()=>{
+  const a=s=>$$('.arch>'+s);
+  gsap.timeline({defaults:{duration:.5,ease:'power2.out'},scrollTrigger:{trigger:'.archbox',start:'top 70%',once:true}})
+   .from(a('.cloud'),{opacity:0},0)
+   .from(a('.node'),{y:16,opacity:0,stagger:.1},.1)
+   .from(a('.edge'),{opacity:0,stagger:.08},.35)
+   .from(a('.lgraph'),{y:14,opacity:0},.9)
+   .from($$('.arch>.back,.arch>.lab'),{opacity:0},1.1)
+   .from(a('.dots'),{opacity:0},1.4);
+ });
+ mm.add(ok+' and (min-width: 961px)',()=>{
+  gsap.timeline({defaults:{ease:'none',duration:1},scrollTrigger:{trigger:'.hero',start:'top 60px',end:'bottom top',scrub:true}})
+   .to('.intro',{yPercent:-12},0)
+   .to('.intro',{opacity:.25,duration:.6},.4)
+   .to('.orb',{y:110},0)
+   .to('#net',{yPercent:16},0);
+ });
+ if(document.fonts)document.fonts.ready.then(()=>ScrollTrigger.refresh());
+ addEventListener('beforeprint',()=>mm.revert(),{once:true});
+});
 })();
 </script>
 </body>
