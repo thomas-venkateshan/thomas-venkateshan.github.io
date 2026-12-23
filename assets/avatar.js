@@ -43,7 +43,7 @@ export async function load(canvas, { url = new URL('avatar.glb', import.meta.url
   man.traverse(n => {
     joint[n.name] = n;
     if (!n.isMesh) return;
-    n.castShadow = n.receiveShadow = !light; n.frustumCulled = false;
+    n.receiveShadow = !light; n.castShadow = !light && !/^(hand|nails)/.test(n.name); n.frustumCulled = false;   // shadows of fingers look like stains
     if (n.material.alphaTest > 0) {                           // hair: soft edges that never let the page shine through the head
       const m = n.material; n.renderOrder = 1; m.alphaToCoverage = true; m.blending = T.CustomBlending;
       m.blendSrc = T.SrcAlphaFactor; m.blendDst = T.OneMinusSrcAlphaFactor; m.blendSrcAlpha = T.OneFactor; m.blendDstAlpha = T.OneMinusSrcAlphaFactor;
@@ -70,7 +70,7 @@ export async function load(canvas, { url = new URL('avatar.glb', import.meta.url
   for (const c of gltf.animations) if (c.name !== 'blink') actions[c.name] = mixer.clipAction(c);
   let fading = [], wide = 1.02, tall = 2, aspect = 1;
   let clip = 'idle', wear = '', change = null, still = false, running = false, raf = 0, last = 0, clock = 0, action = null, until = Infinity;
-  let turn = 0, step = 0, desk = 0, pace = 0, blinkAt = 2, blink = 0, speech = null, gaze = [0, 0], seen = [0, 0], moods = { smile: .45, brow: 0 };
+  let lips = null, turn = 0, step = 0, desk = 0, pace = 0, blinkAt = 2, blink = 0, speech = null, gaze = [0, 0], seen = [0, 0], moods = { smile: .45, brow: 0 };
   const held = ['neck', 'head', 'eyeL', 'eyeR'].map(k => ({ b: joint[k], q: joint[k].quaternion.clone() })), E = new T.Euler(), Q = new T.Quaternion(), M4 = new T.Matrix4();
   const real = name => name === 'point' ? (side < 0 ? 'pointR' : 'pointL') : name;
   const set = (k, v) => { for (const [m, i] of faces[k] || []) m.morphTargetInfluences[i] = v; };
@@ -147,7 +147,8 @@ export async function load(canvas, { url = new URL('avatar.glb', import.meta.url
       if (t > speech.long) speech = null;
       else if (!still) { const i = Math.floor(t / .115), m = MOUTHS[(i * 7 + speech.seed + (i % 5) * (i % 3)) % MOUTHS.length], calm = i % 17 > 14 ? 0 : 1; for (const k in m) want[k] = (k === 'smile' ? want.smile : 0) + m[k] * calm; want.smile *= .6; want.brow += .35 * Math.max(0, Math.sin(t * 2.1 + speech.seed)); }
     }
-    for (const k in want) set(k, moods[k] = ease(moods[k] || 0, want[k], (k === 'smile' || k === 'brow' ? 5 : 22) * quick, dt));
+    if (lips) Object.assign(want, lips);
+    for (const k in want) set(k, moods[k] = ease(moods[k] || 0, want[k], (k === 'smile' || k === 'brow' ? 5 : lips ? 1e3 : 22) * quick, dt));
   }
   /* A device that cannot keep up gets fewer pixels, then no shadows */
   let spent = 0, count = 0, ratio = 1, full = 1, w0 = 0, h0 = 0;
@@ -192,6 +193,8 @@ export async function load(canvas, { url = new URL('avatar.glb', import.meta.url
       w0 = w; h0 = h; renderer.setSize(w, h, false); aspect = w / h; tall = Math.max(STAGE[clip].tall || 1.98, wide / aspect);
       camera.aspect = aspect; camera.updateProjectionMatrix(); aim(); if (running) still ? once() : renderer.render(scene, camera);
     },
+    /* One step of time for tools/video, with the shape of the lips given from outside */
+    step(dt, mouth, show = true) { lips = mouth; frame(dt); if (show) renderer.render(scene, camera); },
     play, still(yes) { still = yes; if (yes) { change = null; until = Infinity; } if (running) play(true); },
     info: () => ({ ratio, shadows: key.castShadow,  calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, wear, clip, turn, spinning: !!change })
   };

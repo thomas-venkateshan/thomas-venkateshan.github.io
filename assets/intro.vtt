@@ -1,0 +1,91 @@
+WEBVTT
+
+00:00:01.060 --> 00:00:02.835 line:4% position:97% align:right
+Hi, I’m Thomas Venkateshan,
+
+00:00:02.835 --> 00:00:06.160 line:4% position:97% align:right
+a Software Engineer based in Namakkal, Tamil Nadu.
+
+00:00:06.160 --> 00:00:07.560 line:4% position:97% align:right
+For the past four years,
+
+00:00:07.560 --> 00:00:08.760 line:4% position:97% align:right
+I’ve been building backends
+
+00:00:08.760 --> 00:00:10.810 line:4% position:97% align:right
+and Generative AI systems.
+
+00:00:11.320 --> 00:00:14.270 line:4% position:97% align:right
+I started in 2022 as a Trainee Python Developer
+
+00:00:14.270 --> 00:00:16.195 line:4% position:97% align:right
+at CAP Digisoft Solutions.
+
+00:00:16.195 --> 00:00:18.520 line:4% position:97% align:right
+Today I’m a Software Engineer there,
+
+00:00:18.520 --> 00:00:20.595 line:4% position:97% align:right
+and I mentor junior developers too.
+
+00:00:21.115 --> 00:00:23.715 line:4% position:97% align:right
+Along the way, I’ve worked on four platforms.
+
+00:00:23.715 --> 00:00:25.890 line:4% position:97% align:right
+Attesta searches documents by meaning.
+
+00:00:25.890 --> 00:00:28.615 line:4% position:97% align:right
+For LINCTRAC, I modernized a legacy learning system
+
+00:00:28.615 --> 00:00:30.515 line:4% position:97% align:right
+with scalable APIs.
+
+00:00:30.515 --> 00:00:32.515 line:4% position:97% align:right
+INFACT analyses academic data
+
+00:00:32.515 --> 00:00:34.765 line:4% position:97% align:right
+with Gemini on Vertex AI.
+
+00:00:34.765 --> 00:00:36.715 line:4% position:97% align:right
+And EKKO automates content creation
+
+00:00:36.715 --> 00:00:38.315 line:4% position:97% align:right
+with AI agents.
+
+00:00:38.825 --> 00:00:40.150 line:4% position:97% align:right
+My approach is simple.
+
+00:00:40.150 --> 00:00:43.100 line:4% position:97% align:right
+First, ground every answer in the client’s own data.
+
+00:00:43.100 --> 00:00:45.300 line:4% position:97% align:right
+Next, let an agent, built with LangGraph,
+
+00:00:45.300 --> 00:00:48.425 line:4% position:97% align:right
+route, retrieve and use tools until the job is done.
+
+00:00:48.425 --> 00:00:50.425 line:4% position:97% align:right
+Then pick the right model for the task:
+
+00:00:50.425 --> 00:00:52.875 line:4% position:97% align:right
+GPT, Gemini or Claude.
+
+00:00:53.410 --> 00:00:55.660 line:4% position:97% align:right
+Underneath it all is solid backend work:
+
+00:00:55.660 --> 00:00:59.285 line:4% position:97% align:right
+Python, Django, FastAPI and PostgreSQL,
+
+00:00:59.285 --> 00:01:01.910 line:4% position:97% align:right
+running on AWS and Google Cloud.
+
+00:01:02.420 --> 00:01:04.520 line:4% position:97% align:right
+If you have an AI product in mind,
+
+00:01:04.520 --> 00:01:06.045 line:4% position:97% align:right
+I’d love to hear about it.
+
+00:01:06.045 --> 00:01:07.045 line:4% position:97% align:right
+Send me an email,
+
+00:01:07.045 --> 00:01:08.595 line:4% position:97% align:right
+and let’s build it together.

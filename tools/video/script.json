@@ -1,0 +1,17 @@
+{
+  "voice": "am_michael",
+  "speed": 1.25,
+  "spelling": { "CAP": "Cap", "PostgreSQL": "Postgres Q L" },
+  "sounds": { "vˈɛŋkeɪtʃən": "vˌɛŋkətˈeɪʃʌn", "nˈæmækəl": "nˈɑːməkəl" },
+  "before": 1.0,
+  "gap": 0.55,
+  "after": 1.9,
+  "scenes": [
+    { "id": "hello", "say": "Hi, I’m Thomas Venkateshan, | a Software Engineer based in Namakkal, Tamil Nadu. | For the past four years, | I’ve been building backends | and Generative AI systems." },
+    { "id": "journey", "say": "I started in 2022 as a Trainee Python Developer | at CAP Digisoft Solutions. | Today I’m a Software Engineer there, | and I mentor junior developers too." },
+    { "id": "platforms", "say": "Along the way, I’ve worked on four platforms. | Attesta searches documents by meaning. | For LINCTRAC, I modernized a legacy learning system | with scalable APIs. | INFACT analyses academic data | with Gemini on Vertex AI. | And EKKO automates content creation | with AI agents." },
+    { "id": "approach", "say": "My approach is simple. | First, ground every answer in the client’s own data. | Next, let an agent, built with LangGraph, | route, retrieve and use tools until the job is done. | Then pick the right model for the task: | GPT, Gemini or Claude." },
+    { "id": "stack", "say": "Underneath it all is solid backend work: | Python, Django, FastAPI and PostgreSQL, | running on AWS and Google Cloud." },
+    { "id": "contact", "say": "If you have an AI product in mind, | I’d love to hear about it. | Send me an email, | and let’s build it together." }
+  ]
+}

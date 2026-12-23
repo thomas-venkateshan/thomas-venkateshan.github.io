@@ -256,16 +256,16 @@ def rigid(name, mat, p, F, joint='head'):
     return dict(name=name, mat=mat, p=p, faces=F, joint=joint)
 
 
+def drape(f, stiff):
+    """Soft upright folds that grow towards the hem."""
+    return lambda P: form.slope(P, f) * (stiff * np.sin(np.arctan2(P[..., 0], P[..., 2]) * 9) * smooth(92, 60, P[..., 1]))[..., None]
+
+
 def coat(J, mat, room, hem, edge, neck=127.5, flare=.05, fold=None, stiff=.28, rows=26, legs=.4, shape=None):
     f = cloth.skirt(shape or shoulders, 88, flare)
     line = lambda a: mix(neck, 130.4, smooth(.45, 2.2, abs(a)))
-
-    def drape(P):
-        x, y, z = P[..., 0], P[..., 1], P[..., 2]
-        a = stiff * np.sin(np.arctan2(x, z) * 9) * smooth(92, 60, y)
-        return form.slope(P, f) * a[..., None]
     fold = fold or [(6.3, 127.4, 7.0), (7.3, 129.3, 3.0), (7.2, 130.7, -.8), (5.8, 131.9, -5.4), (3.0, 132.4, -7.9), (0, 132.5, -8.5)]
-    p, F, _ = cloth.shell(f, room, line, lambda a: hem, rows=rows, cols=48, edge=edge, fold=1.6, turn=.45, bend=drape, ring=cloth.hole(fold, ([1.0, 1.5, 2.1, 2.7], [2.3, 2.3, 1.7, .5])))
+    p, F, _ = cloth.shell(f, room, line, lambda a: hem, rows=rows, cols=48, edge=edge, fold=1.6, turn=.45, bend=drape(f, stiff), ring=cloth.hole(fold, ([1.0, 1.5, 2.1, 2.7], [2.3, 2.3, 1.7, .5])))
     return f, p, F, cloth.body_weights(p, legs=legs)
 
 
@@ -289,14 +289,15 @@ def lab(J):
     body = lambda q: np.minimum(shoulders(q), form.capsule(q, (0, 124, -1.6), (0, 134, .1), 6.0))
     p, F, _ = cloth.collar(body, fold, edge_, 2.2, rows=5, n=35, puff=.14, thick=.34, stand=[(6.9, 126.2, 6.0), (7.0, 127.6, 2.6), (6.8, 128.6, -.8), (5.5, 129.6, -5.1), (2.9, 130.0, -7.4), (0, 130.1, -8.0)])
     out.append(part('collar', 'coat', p, F, cloth.body_weights(p), seam=True))
-    p, F = cloth.patch(f, [(7.8, 82), (15.0, 81.6), (14.8, 67), (8.0, 66.4)], 2.15, m=7, n=6, thick=.35)
+    p, F = cloth.patch(f, [(9.3, 82), (15.4, 81.6), (15.2, 67.4), (9.5, 67)], 2.15, m=10, n=9, thick=.45)
+    p = p + form.slope(p, f) * (.25 * smooth(90, 60, p[:, 1]))[:, None] + drape(f, .28)(p)           # lies on the folds of the coat
     out.append(cloth.both('pockets', 'coat', p, F, dict(cloth.body_weights(p, legs=.4))))
-    p, F = cloth.patch(f, [(7.4, 113.6), (13.6, 113.8), (13.4, 105), (7.6, 104.8)], 2.1, m=6, n=6, thick=.35)
+    p, F = cloth.patch(f, [(8.8, 111.6), (14.3, 111.8), (14.1, 103.8), (9.0, 103.6)], 2.55, m=6, n=6, thick=.65)
     out.append(part('pocket', 'coat', p, F, cloth.body_weights(p)))
     pens = []
-    for x, h in ((8.8, 116.6), (10.0, 116.0)):
-        a, b = form.front([[x, 112.4]], f, 2.5)[0], form.front([[x, h]], f, 2.5)[0]
-        pens.append(cloth.tube(np.linspace(a, b, 4), .32, 8))
+    for x, h in ((10.4, 114.9), (11.6, 114.3)):
+        a, b = form.front([[x, 109.5]], f, 2.2)[0], form.front([[x, h]], f, 2.2)[0]
+        pens.append(cloth.tube(np.linspace(a, b, 4), .27, 8))
     p, F = cloth.merge(pens)
     out.append(part('pens', 'accent', p, F, cloth.body_weights(p)))
     b = []
@@ -325,7 +326,7 @@ def site(J):
     out.append(part('vest', 'hivis', p, F, w))
     th = np.linspace(-math.pi, math.pi, 49)[:-1]
     for i, y in enumerate((98.5, 86.5)):
-        rows = [form.cast(np.tile([[0, h, -1.]], (48, 1)), np.c_[np.sin(th), np.zeros(48), np.cos(th)], f, r) for h, r in ((y + 2.4, 1.5), (y + 2.3, 2.0), (y - 2.3, 2.0), (y - 2.4, 1.5))]
+        rows = [form.cast(np.tile([[0, h, -1.]], (48, 1)), np.c_[np.sin(th), np.zeros(48), np.cos(th)], f, r) for h, r in ((y + 2.4, 1.5), (y + 2.3, 2.3), (y - 2.3, 2.3), (y - 2.4, 1.5))]
         p = np.concatenate(rows)
         out.append(part('band%d' % i, 'reflect', p, cloth.outward(p, cloth.grid(4, 48, True), np.array([0, y, -1.])), cloth.body_weights(p, legs=.3)))
     p, F = cloth.patch(f, [(7.2, 122.5), (11.0, 121.6), (11.6, 100.6), (7.4, 100.6)], 1.98, m=9, n=4, thick=.3)

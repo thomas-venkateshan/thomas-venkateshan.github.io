@@ -142,17 +142,31 @@ h2{font:800 clamp(2.2rem,6vw,4rem)/1 var(--display);letter-spacing:-.025em;margi
 .hud::before{top:-1px;left:-1px;border-top:2px solid var(--cyan);border-left:2px solid var(--cyan)}
 .hud::after{bottom:-1px;right:-1px;border-bottom:2px solid var(--cyan);border-right:2px solid var(--cyan)}
 
-.split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:56px;align-items:start}
+.split{display:grid;align-items:start}
 .about p{max-width:62ch;color:var(--muted);margin-bottom:18px}
 .about .kicker{color:var(--cyan);margin-bottom:14px}
 .about p.big{color:var(--text);font-size:1.3rem;line-height:1.5}
-.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.about .split{grid-template-columns:minmax(0,1fr) minmax(0,1.14fr);gap:44px}
+.screen{aspect-ratio:16/9;background:#081130;box-shadow:0 0 0 1px var(--line)}
+.screen video{display:block;width:100%;height:100%}
+#play{position:absolute;left:57.8%;top:62%;translate:-50% -50%;display:grid;place-items:center;width:clamp(52px,13%,78px);aspect-ratio:1;border:0;border-radius:50%;background:#fff;color:#0B2BD6;cursor:pointer;transition:transform var(--fast)}
+#play::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 8px rgba(255,255,255,.24),0 0 40px var(--glow-strong);opacity:.65;transition:opacity var(--fast)}
+#play:hover{transform:scale(1.07)}#play:hover::after{opacity:1}
+#play:focus-visible{border-radius:50%;outline-offset:10px}
+#play svg{width:44%;fill:currentColor;transform:translateX(-4%)}
+#play[hidden]{display:none}
+.film figcaption{margin-top:14px;color:var(--muted);font-size:.95rem}
+.words summary{display:inline-block;padding:10px 0;color:var(--cyan);font-weight:600;font-size:.95rem;cursor:pointer}
+.words summary::before{content:"+ "}.words[open] summary::before{content:"− "}
+.words p{margin-bottom:12px;font-size:.97rem}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:44px}
+@container(max-width:860px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .stat,.principles>div,.more>div{transition:transform var(--fast) var(--ease),border-color var(--fast)}
 @media(hover:hover){.stat:hover,.principles>div:hover,.more>div:not(.seat):hover{transform:translateY(-4px);border-color:var(--cyan)}.chips li{transition:background var(--fast),border-color var(--fast)}.chips li:hover{background:rgba(61,214,255,.24);border-color:var(--cyan)}}
 .stat{padding:22px 22px 20px;border-radius:var(--r-card);background:var(--card);border:1px solid var(--line)}
 .stat b{display:block;font:800 3rem/1 var(--display);background:linear-gradient(90deg,#fff,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
 .stat span{display:block;margin-top:8px;color:var(--muted);font-size:.95rem}
-.stat small{display:block;margin-top:10px;font:400 .75rem var(--mono);color:var(--cyan);letter-spacing:.06em}
+.stat small{display:block;text-wrap:balance;margin-top:10px;font:400 .75rem var(--mono);color:var(--cyan);letter-spacing:.06em}
 
 /* Architecture */
 .archbox{padding:20px;background:rgba(4,10,30,.65);border:1px solid var(--line)}
@@ -296,6 +310,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 }
 /* What the guide is talking about lights up */
 .stats.spot .stat,.principles.spot>div{border-color:var(--glow-strong)}
+.film.spot .screen{box-shadow:0 0 0 1px var(--glow-strong)}
 .p.spot::after{opacity:1}
 .panel.spot h3,.tl li.spot h3{color:var(--cyan)}
 .more>div.spot{border-color:var(--glow-strong)}
@@ -336,7 +351,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
   .orb{width:min(78vw,340px);margin:0 auto}
   .hudtag.a{left:-3%}.hudtag.b{right:0}.hudtag.c{right:-3%}
   .hero h1{font-size:clamp(2.9rem,14.5vw,6rem)}
-  .split,.exp{grid-template-columns:minmax(0,1fr);gap:40px}
+  .about .split,.exp{grid-template-columns:minmax(0,1fr);gap:40px}
   .more{position:static;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 }
 @media(max-width:760px){
@@ -364,7 +379,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 }
 @media print{
   .tour{--dock:0px}
-  .guide,#recall,.tour .seat{display:none!important}
+  .guide,#recall,#play,.tour .seat{display:none!important}
   *,*::before,*::after{animation:none!important;transition:none!important}
   .js .rv{opacity:1!important;translate:none!important}
 }
@@ -382,7 +397,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
     <a class="brand" href="#top"><i>~/</i>thomas.venkateshan</a>
     <button id="menu" type="button" aria-expanded="false" aria-controls="links"><span class="sr">Menu</span><i></i><i></i></button>
     <ul id="links">
-      <li><a href="#about">About</a></li>
+      <li><a href="#about">About Me</a></li>
       <li><a href="#architecture">Architecture</a></li>
       <li><a href="#skills">Skills</a></li>
       <li><a href="#projects">Projects</a></li>
@@ -428,20 +443,38 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 <main>
 <section id="about" class="about">
   <div class="wrap">
-    <p class="kicker">// 01 · About</p>
-    <h2 class="rv">About</h2>
+    <p class="kicker">// 01 · About Me</p>
+    <h2 class="rv">About Me</h2>
     <div class="seat" data-seat="about"></div>
     <div class="split"><div>
     <p class="big">I’m a Software Engineer with 4 years of experience in backend development and Generative AI.</p>
     <p>I build scalable applications with Python, Django, FastAPI and PostgreSQL, and AI-powered solutions with RAG, agentic AI with LangGraph and LangChain, and large language models. I integrate GPT, Gemini and Claude with enterprise systems and design cloud-native architectures on AWS and Google Cloud.</p>
     <p>I enjoy solving hard engineering problems, delivering AI systems that hold up in production, and building backends that drive measurable business value.</p>
     </div>
+    <figure class="film rv">
+      <div class="screen hud">
+        <video id="intro" controls preload="none" playsinline poster="assets/intro.webp" width="1920" height="1080" aria-label="Video: Thomas introduces himself in 70 seconds">
+          <source src="assets/intro.mp4" type="video/mp4">
+          <track kind="captions" srclang="en" label="English" src="assets/intro.vtt">
+        </video>
+        <button id="play" type="button" aria-label="Play the video introduction, 70 seconds" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.6v16.8a1 1 0 0 0 1.5.85l14-8.4a1 1 0 0 0 0-1.7l-14-8.4A1 1 0 0 0 7 3.6z"/></svg></button>
+      </div>
+      <figcaption>My introduction in 70 seconds. The voice is computer-generated.</figcaption>
+      <details class="words"><summary>Read it instead</summary>
+        <p>Hi, I’m Thomas Venkateshan, a Software Engineer based in Namakkal, Tamil Nadu. For the past four years, I’ve been building backends and Generative AI systems.</p>
+        <p>I started in 2022 as a Trainee Python Developer at CAP Digisoft Solutions. Today I’m a Software Engineer there, and I mentor junior developers too.</p>
+        <p>Along the way, I’ve worked on four platforms. Attesta searches documents by meaning. For LINCTRAC, I modernized a legacy learning system with scalable APIs. INFACT analyses academic data with Gemini on Vertex AI. And EKKO automates content creation with AI agents.</p>
+        <p>My approach is simple. First, ground every answer in the client’s own data. Next, let an agent, built with LangGraph, route, retrieve and use tools until the job is done. Then pick the right model for the task: GPT, Gemini or Claude.</p>
+        <p>Underneath it all is solid backend work: Python, Django, FastAPI and PostgreSQL, running on AWS and Google Cloud.</p>
+        <p>If you have an AI product in mind, I’d love to hear about it. Send me an email, and let’s build it together.</p>
+      </details>
+    </figure>
+    </div>
     <div class="stats">
       <div class="stat rv"><b>4</b><span>years building backends and Generative AI</span><small>2022 → NOW</small></div>
       <div class="stat rv"><b>4</b><span>AI platforms built, from documents to education</span><small>EKKO · INFACT · LINCTRAC · ATTESTA</small></div>
       <div class="stat rv"><b>3</b><span>LLM families integrated with enterprise systems</span><small>GPT · GEMINI · CLAUDE</small></div>
       <div class="stat rv"><b>2</b><span>cloud platforms for deployment</span><small>AWS · GOOGLE CLOUD</small></div>
-    </div>
     </div>
   </div>
 </section>
@@ -722,6 +755,13 @@ if(!CSS.supports('animation-timeline','view()')){
  addEventListener('scroll',prog,{passive:true});prog();
 }
 
+/* Intro video: one clear start button on the still picture, then the browser's own controls */
+{
+ const v=$('#intro'),b=$('#play');v.controls=false;b.hidden=false;
+ b.addEventListener('click',()=>{b.hidden=true;v.controls=true;v.play().catch(()=>{});v.focus({preventScroll:true});});
+ $('.words').addEventListener('toggle',()=>{if(window.ScrollTrigger)ScrollTrigger.refresh();});
+}
+
 /* Numbers count up the first time they come into view */
 if(!still.matches){const nums=[...$$('.stat b')].map(b=>[b,+b.textContent]),count=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;
  const b=e.target,n=nums.find(q=>q[0]===b)[1];if(e.intersectionRatio<.6){b.textContent=0;return;}
@@ -735,6 +775,7 @@ const PARTS={top:['suit','Thomas'],about:['suit','Thomas'],architecture:['site',
 const TOUR=[
  ['top','#top',0,'Hi, I’m Thomas. Scroll down and I’ll walk you through my work.','wave'],
  ['about','#about',0,'I’m a Software Engineer with 4 years in backend development and Generative AI.','talk'],
+ ['about','.film',.3,'Press play and I’ll introduce myself. It takes about a minute.','point'],
  ['about','.stats',.3,'So far that’s four AI platforms, three LLM families and two clouds.','talk'],
  ['architecture','#architecture',0,'Hard hat on! This is the blueprint behind the platforms I build.','talk'],
  ['architecture','.archbox',.15,'It starts with your data: chunked, embedded and stored in a vector database.','point',1],
@@ -825,6 +866,7 @@ const TOUR=[
  }
  $('#hush').addEventListener('click',()=>show(false));$('#recall').addEventListener('click',()=>show(true));
  me.addEventListener('click',()=>tell(Math.max(cur,0),true));
+ $('#intro').addEventListener('play',()=>{clearTimeout(calm);if(pal)pal.rest();});   // stands by quietly while the video plays
  addEventListener('scroll',follow,{passive:true});new ResizeObserver(()=>{place();follow();}).observe(document.body);
  wide.addEventListener('change',()=>{place();follow();if(cur>=0)tell(cur,true);});
  still.addEventListener('change',()=>{if(pal){pal.still(still.matches);if(cur>=0)perform(TOUR[cur]);}});
