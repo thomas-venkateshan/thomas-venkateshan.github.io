@@ -1,6 +1,6 @@
 # Avatar
 
-These scripts build `assets/avatar.glb`, the 3D avatar on the site. The site itself needs none of them.
+These scripts build `assets/avatar.glb`, the 3D avatar on the site. The site itself needs none of them: `assets/avatar.js` loads the model and moves it.
 
 You need Blender 5 (for its Python and numpy), Node 22 and Microsoft Edge.
 
